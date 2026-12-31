@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>shledy — local coding agent CLI</title>
+  <meta name="description" content="Shledy is a local, project-aware coding agent CLI for Windows x64 with Rust Intelligence R04, monochrome TUI, Auto/Turbo permissions, and resilient retries.">
+  <link rel="icon" type="image/svg+xml" href="shledy.svg">
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #121212;
+      --surface-2: #181818;
+      --border: #262626;
+      --border-hi: #404040;
+      --text: #f5f5f5;
+      --muted: #9a9a9a;
+      --dim: #666666;
+      --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, Menlo, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--text); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      font-size: 16px;
+    }
+    .brand svg { width: 22px; height: 22px; display: block; }
+    .badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .links {
+      display: flex;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .links a { color: var(--muted); }
+    .links a:hover { color: var(--text); text-decoration: none; }
+
+    .hero {
+      padding: 64px 0 40px;
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 0 0 14px;
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 650;
+      max-width: 18ch;
+    }
+    .lead {
+      margin: 0 0 32px;
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 60ch;
+    }
+
+    .install-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      max-width: 780px;
+    }
+    .tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      background: var(--surface-2);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-group { display: flex; gap: 4px; }
+    .tab {
+      background: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 10px 10px;
+      cursor: pointer;
+    }
+    .tab[aria-selected="true"] {
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+    .tab-note {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      padding: 6px 4px;
+    }
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+    }
+    .cmd-row code {
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .copy-btn {
+      flex: 0 0 auto;
+      background: var(--text);
+      color: var(--bg);
+      border: 1px solid var(--text);
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { opacity: 0.88; }
+    .install-meta {
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .install-meta a { color: var(--muted); }
+
+    .terminal {
+      margin: 44px 0 0;
+      background: #050505;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      overflow: hidden;
+    }
+    .term-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--dim);
+      font-size: 12px;
+      background: var(--surface);
+    }
+    .term-body {
+      padding: 18px 20px;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 0;
+      color: var(--text);
+    }
+    .t-dim { color: var(--dim); }
+    .t-muted { color: var(--muted); }
+    .t-hi { color: #ffffff; font-weight: 600; }
+
+    section {
+      padding: 56px 0 0;
+    }
+    h2 {
+      font-size: 20px;
+      font-family: var(--mono);
+      font-weight: 600;
+      margin: 0 0 20px;
+      letter-spacing: -0.01em;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-family: var(--mono);
+      font-weight: 600;
+    }
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .cmds {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px 24px;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .cmds div { display: flex; gap: 12px; }
+    .cmds span:first-child { color: var(--text); min-width: 140px; }
+    .cmds span:last-child { color: var(--muted); }
+
+    footer {
+      margin-top: 72px;
+      border-top: 1px solid var(--border);
+      padding: 28px 0 44px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="/">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 223 212" fill="currentColor" aria-hidden="true"><path d="M29 0H155V30H182V64H126V38H58V79H125V103H153V126H182V176H153V212H26V180H0V145H54V173H122V118H29V85H0V30H29Z"/><path d="M189 176H223V212H189Z"/></svg>
+        <span>shledy</span>
+        <span class="badge">v0.20.0-alpha.1</span>
+      </a>
+      <nav class="links">
+        <a href="#install">Install</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#commands">Commands</a>
+        <a href="https://github.com/shledys/shledy">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" id="install">
+      <p class="kicker">Windows x64 · Node 24 · Rust R04 · MIT</p>
+      <h1>Local coding agent with Rust code intelligence.</h1>
+      <p class="lead">
+        Shledy runs in a monochrome terminal with bounded Rust R04 context planning,
+        Windows LPAC sandboxing, reversible diffs, and resilient stream retries that stop
+        immediately when a subscription quota is reached.
+      </p>
+
+      <div class="install-card">
+        <div class="tabs">
+          <div class="tab-group" role="tablist" aria-label="Install source">
+            <button class="tab" role="tab" aria-selected="true" data-cmd="irm https://shledy.com/install.ps1 | iex">shledy.com</button>
+            <button class="tab" role="tab" aria-selected="false" data-cmd="irm https://github.com/shledys/shledy/releases/download/v0.20.0-alpha.1/install.ps1 | iex">GitHub Releases</button>
+          </div>
+          <span class="tab-note">PowerShell · SHA-256 verified</span>
+        </div>
+        <div class="cmd-row">
+          <code id="install-cmd">irm https://shledy.com/install.ps1 | iex</code>
+          <button class="copy-btn" id="copy-btn" type="button">Copy</button>
+        </div>
+      </div>
+
+      <div class="install-meta">
+        <span>Requires Node.js 24.x</span>
+        <a href="install.ps1">Inspect install.ps1</a>
+        <a href="SHA256SUMS.txt">SHA256SUMS.txt</a>
+        <a href="https://github.com/shledys/shledy/releases/tag/v0.20.0-alpha.1">Release v0.20.0-alpha.1</a>
+      </div>
+
+      <div class="terminal" aria-label="Shledy terminal preview">
+        <div class="term-bar">
+          <span>shledy · project</span>
+          <span>Auto · Shift+Tab</span>
+        </div>
+        <pre class="term-body"><span class="t-hi">&gt; /connect opencode-go</span>
+<span class="t-muted">opencode-go · deepseek-v4.1-flash · configured</span>
+
+<span class="t-hi">&gt; Fix the parser edge case on empty input and verify</span>
+<span class="t-dim">  └ Reading ×2 · Editing · Checking</span>
+<span class="t-muted">Model unavailable, retrying in 6s (attempt 2/9)</span>
+
+<span class="t-hi">  src/parser.ts</span>
+<span class="t-dim">  -  if (tokens.length === 0) throw Error('EOF')</span>
+<span class="t-hi">  +  if (tokens.length === 0) return { kind: 'empty', items: [] }</span>
+
+Staged   +1  -1    ·    passed
+<span class="t-dim">/diff    /quality    /apply    /undo    /why</span>
+<span class="t-dim">────────────────────────────────────────────────────────────────────────</span>
+opencode-go / deepseek-v4.1-flash · max         <span class="t-muted">18,420 tokens · cache 94%</span></pre>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2>Architecture</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Rust Intelligence R04</h3>
+          <p>Builds dependency-aware, byte-budgeted context plans from explicit host snapshots with transparent fallback to R03.</p>
+        </article>
+        <article class="card">
+          <h3>Auto &amp; Turbo</h3>
+          <p>Toggle with Shift+Tab. Auto sandboxes checks in Windows LPAC and asks for network; Turbo unlocks multi-folder and host shell.</p>
+        </article>
+        <article class="card">
+          <h3>Resilient Retries</h3>
+          <p>Retries transient disconnects and 5xx outages up to 9 attempts without replaying tools or breaking cache; stops immediately on 429/quota.</p>
+        </article>
+        <article class="card">
+          <h3>Any Provider</h3>
+          <p>Works with ChatGPT, OpenCode Go, OpenAI, Anthropic, Gemini, OpenRouter, Ollama, LM Studio, llama.cpp, vLLM, and custom endpoints.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="commands">
+      <h2>Slash commands</h2>
+      <div class="cmds">
+        <div><span>/connect</span><span>Select provider &amp; model</span></div>
+        <div><span>/permission</span><span>Switch Auto / Turbo (Shift+Tab)</span></div>
+        <div><span>/folder</span><span>Link extra directories in Turbo</span></div>
+        <div><span>/diff /apply /undo</span><span>Inspect, apply, or revert patches</span></div>
+        <div><span>/why /quality</span><span>Audit context selection &amp; checks</span></div>
+        <div><span>/usage /tokens</span><span>Subscription limits &amp; cache stats</span></div>
+        <div><span>/sessions /resume</span><span>List and continue prior sessions</span></div>
+        <div><span>/budget</span><span>Set per-turn request &amp; token caps</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>shledy · MIT License · Windows x64 alpha</span>
+    <span>
+      <a href="https://github.com/shledys/shledy">github.com/shledys/shledy</a> ·
+      <a href="https://github.com/shledys/shledy/blob/main/SECURITY.md">Security</a> ·
+      <a href="https://github.com/shledys/shledy/blob/main/CHANGELOG.md">Changelog</a>
+    </span>
+  </footer>
+
+  <script>
+    const cmdEl = document.getElementById('install-cmd');
+    const copyBtn = document.getElementById('copy-btn');
+    for (const tab of document.querySelectorAll('.tab')) {
+      tab.addEventListener('click', () => {
+        for (const t of document.querySelectorAll('.tab')) t.setAttribute('aria-selected', 'false');
+        tab.setAttribute('aria-selected', 'true');
+        cmdEl.textContent = tab.dataset.cmd;
+        copyBtn.textContent = 'Copy';
+      });
+    }
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(cmdEl.textContent);
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600);
+      } catch {
+        copyBtn.textContent = 'Select text';
+      }
+    });
+  </script>
+</body>
+</html>

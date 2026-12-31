@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Build and typecheck
+        run: |
+          npm run build
+          npm run typecheck
+      - name: Rust intelligence tests (R03 + R04)
+        run: |
+          cargo test --manifest-path native/intelligence-r03/Cargo.toml --locked
+          cargo test --manifest-path native/intelligence-r04/Cargo.toml --locked --release
+      - name: Node tests
+        run: |
+          npm run test:mono
+          npm run test:r04

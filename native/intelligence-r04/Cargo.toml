@@ -1,0 +1,15 @@
+[package]
+name = "shledy-intelligence-r04"
+version = "0.10.0-alpha.1"
+edition = "2021"
+publish = false
+
+[dependencies]
+r03 = { package = "shledy-intelligence-r03", path = "../intelligence-r03" }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+strip = true
+
+[workspace]

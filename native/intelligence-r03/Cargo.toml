@@ -1,0 +1,22 @@
+[package]
+name = "shledy-intelligence-r03"
+version = "0.8.0-alpha.1"
+edition = "2021"
+publish = false
+description = "Shledy R03 standalone linked-code intelligence engine"
+
+[lib]
+name = "shledy_intelligence_r03"
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[workspace]

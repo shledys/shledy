@@ -1,0 +1,57 @@
+{
+  "name": "shledy",
+  "version": "0.20.0-alpha.1",
+  "description": "Shledy — a local coding agent with project-aware editing",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://shledy.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shledys/shledy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shledys/shledy/issues"
+  },
+  "keywords": [
+    "coding-agent",
+    "cli",
+    "ai",
+    "rust",
+    "developer-tools"
+  ],
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "bin": {
+    "shledy": "scripts/shledy.mjs"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node scripts/shledy.mjs",
+    "test:mono": "node --test pi/mono/*.test.mjs",
+    "test:r04": "node --test pi/intelligence-r04/engine.test.mjs",
+    "pack:alpha": "node scripts/pack-alpha.mjs",
+    "pack:release": "node scripts/pack-release.mjs"
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.12.0",
+    "@earendil-works/pi-ai": "1.12.0",
+    "ignore": "7.0.8",
+    "@earendil-works/pi-tui": "1.12.0",
+    "@ast-grep/lang-go": "0.0.7",
+    "@ast-grep/lang-python": "0.0.7",
+    "@ast-grep/lang-rust": "0.0.8",
+    "@ast-grep/napi": "0.51.4",
+    "jose": "6.3.1"
+  },
+  "optionalDependencies": {
+    "@napi-rs/keyring": "2.1.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}
