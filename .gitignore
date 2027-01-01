@@ -1,0 +1,12 @@
+node_modules/
+dist/
+native/*/target/
+native/windows/build/
+.env*
+*.log
+*.tgz
+*.node
+*.exe
+*.dll
+release/
+*.zip

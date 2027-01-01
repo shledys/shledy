@@ -1,0 +1,9 @@
+# Dependency review for 0.1.0-alpha.1
+
+The npm lock includes 172 package entries across runtime, development and optional platforms. Tarballs were inspected with integrity checks. None of their license declarations differed from the lock. See npm.json for individual results. npm reported three moderate advisories involving minimatch 11.0.13 through Pi. The root override selects 11.0.25. The subsequent audit returned zero findings. Four packages declare install scripts. Consumer builds use prebuilt components with scripts disabled.
+
+All 11 external Rust packages were checked by version against OSV, with zero matches in this snapshot. Cached crate SHA-256 values matched Cargo.lock. The audit/osv.json array follows audit/rust.json order. Included license texts use the MIT option where available and Unicode-3.0 for unicode-ident. Node and Rust standard library notices are included.
+
+26 locked entries do not carry a top-level license file. 18 of these are in the Windows build. Inspect the bundled third-party notices. Four ast-grep language or setup package manifests declare ISC while the source repository publishes MIT. Both texts are supplied with repository attribution. The proxy-agent-negotiate package declares MIT and credits Nathan Rajlich. The proxy-agents family MIT notice is included as a supplement. Confirm exact attribution for these packages before distribution.
+
+This is a point-in-time technical review. It does not cover unpublished vulnerabilities or guarantee the completeness of third-party code embedded inside precompiled parsers and native addons. Before release, confirm the upstream binary notices, review the security contact and sign or independently authenticate release artifacts.

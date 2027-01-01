@@ -1,0 +1,2209 @@
+[
+  {
+    "path": "node_modules/@anthropic-ai/sdk",
+    "name": "@anthropic-ai/sdk",
+    "version": "0.129.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@ast-grep/lang-go",
+    "name": "@ast-grep/lang-go",
+    "version": "0.0.7",
+    "license": "ISC",
+    "declared": "ISC",
+    "evidence": [],
+    "script": true,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@ast-grep/lang-python",
+    "name": "@ast-grep/lang-python",
+    "version": "0.0.7",
+    "license": "ISC",
+    "declared": "ISC",
+    "evidence": [],
+    "script": true,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@ast-grep/lang-rust",
+    "name": "@ast-grep/lang-rust",
+    "version": "0.0.8",
+    "license": "ISC",
+    "declared": "ISC",
+    "evidence": [],
+    "script": true,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@ast-grep/napi",
+    "name": "@ast-grep/napi",
+    "version": "0.51.4",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@ast-grep/napi-darwin-arm64",
+    "name": "@ast-grep/napi-darwin-arm64",
+    "version": "0.51.4",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@ast-grep/napi-darwin-x64",
+    "name": "@ast-grep/napi-darwin-x64",
+    "version": "0.51.4",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@ast-grep/napi-linux-arm64-gnu",
+    "name": "@ast-grep/napi-linux-arm64-gnu",
+    "version": "0.51.4",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@ast-grep/napi-linux-arm64-musl",
+    "name": "@ast-grep/napi-linux-arm64-musl",
+    "version": "0.51.4",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@ast-grep/napi-linux-x64-gnu",
+    "name": "@ast-grep/napi-linux-x64-gnu",
+    "version": "0.51.4",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@ast-grep/napi-linux-x64-musl",
+    "name": "@ast-grep/napi-linux-x64-musl",
+    "version": "0.51.4",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@ast-grep/napi-win32-arm64-msvc",
+    "name": "@ast-grep/napi-win32-arm64-msvc",
+    "version": "0.51.4",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@ast-grep/napi-win32-ia32-msvc",
+    "name": "@ast-grep/napi-win32-ia32-msvc",
+    "version": "0.51.4",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@ast-grep/napi-win32-x64-msvc",
+    "name": "@ast-grep/napi-win32-x64-msvc",
+    "version": "0.51.4",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@ast-grep/setup-lang",
+    "name": "@ast-grep/setup-lang",
+    "version": "0.0.7",
+    "license": "ISC",
+    "declared": "ISC",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/client-bedrock-runtime",
+    "name": "@aws-sdk/client-bedrock-runtime",
+    "version": "3.1127.0",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/core",
+    "name": "@aws-sdk/core",
+    "version": "3.982.5",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/credential-provider-env",
+    "name": "@aws-sdk/credential-provider-env",
+    "version": "3.972.94",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/credential-provider-http",
+    "name": "@aws-sdk/credential-provider-http",
+    "version": "3.973.5",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/credential-provider-http/node_modules/@smithy/node-http-handler",
+    "name": "@smithy/node-http-handler",
+    "version": "4.14.3",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/credential-provider-ini",
+    "name": "@aws-sdk/credential-provider-ini",
+    "version": "3.974.5",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/credential-provider-login",
+    "name": "@aws-sdk/credential-provider-login",
+    "version": "3.973.5",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/credential-provider-node",
+    "name": "@aws-sdk/credential-provider-node",
+    "version": "3.972.82",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/credential-provider-process",
+    "name": "@aws-sdk/credential-provider-process",
+    "version": "3.972.94",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/credential-provider-sso",
+    "name": "@aws-sdk/credential-provider-sso",
+    "version": "3.974.5",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/credential-provider-sso/node_modules/@aws-sdk/token-providers",
+    "name": "@aws-sdk/token-providers",
+    "version": "3.1200.0",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/credential-provider-web-identity",
+    "name": "@aws-sdk/credential-provider-web-identity",
+    "version": "3.973.5",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/eventstream-handler-node",
+    "name": "@aws-sdk/eventstream-handler-node",
+    "version": "3.972.47",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/middleware-eventstream",
+    "name": "@aws-sdk/middleware-eventstream",
+    "version": "3.972.43",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/middleware-websocket",
+    "name": "@aws-sdk/middleware-websocket",
+    "version": "3.972.76",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/nested-clients",
+    "name": "@aws-sdk/nested-clients",
+    "version": "3.998.13",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/nested-clients/node_modules/@smithy/node-http-handler",
+    "name": "@smithy/node-http-handler",
+    "version": "4.14.3",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/signature-v4-multi-region",
+    "name": "@aws-sdk/signature-v4-multi-region",
+    "version": "3.996.56",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/token-providers",
+    "name": "@aws-sdk/token-providers",
+    "version": "3.1127.0",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/types",
+    "name": "@aws-sdk/types",
+    "version": "3.975.3",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws-sdk/xml-builder",
+    "name": "@aws-sdk/xml-builder",
+    "version": "3.972.47",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@aws/lambda-invoke-store",
+    "name": "@aws/lambda-invoke-store",
+    "version": "0.3.0",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@babel/runtime",
+    "name": "@babel/runtime",
+    "version": "7.29.20",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@earendil-works/pi-agent-core",
+    "name": "@earendil-works/pi-agent-core",
+    "version": "1.12.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@earendil-works/pi-ai",
+    "name": "@earendil-works/pi-ai",
+    "version": "1.12.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@earendil-works/pi-codemode",
+    "name": "@earendil-works/pi-codemode",
+    "version": "1.12.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@earendil-works/pi-coding-agent",
+    "name": "@earendil-works/pi-coding-agent",
+    "version": "1.12.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@earendil-works/pi-mcp",
+    "name": "@earendil-works/pi-mcp",
+    "version": "1.12.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@earendil-works/pi-schema",
+    "name": "@earendil-works/pi-schema",
+    "version": "1.12.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@earendil-works/pi-telemetry",
+    "name": "@earendil-works/pi-telemetry",
+    "version": "1.12.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@earendil-works/pi-tui",
+    "name": "@earendil-works/pi-tui",
+    "version": "1.12.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@google/genai",
+    "name": "@google/genai",
+    "version": "3.6.1",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@isaacs/nonrecursive-glob-match",
+    "name": "@isaacs/nonrecursive-glob-match",
+    "version": "1.1.14",
+    "license": "BlueOak-1.0.0",
+    "declared": "BlueOak-1.0.0",
+    "evidence": [
+      "LICENSE.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@napi-rs/keyring",
+    "name": "@napi-rs/keyring",
+    "version": "2.1.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@napi-rs/keyring-darwin-arm64",
+    "name": "@napi-rs/keyring-darwin-arm64",
+    "version": "2.1.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.third-party.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@napi-rs/keyring-darwin-x64",
+    "name": "@napi-rs/keyring-darwin-x64",
+    "version": "2.1.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.third-party.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@napi-rs/keyring-freebsd-x64",
+    "name": "@napi-rs/keyring-freebsd-x64",
+    "version": "2.1.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.third-party.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@napi-rs/keyring-linux-arm-gnueabihf",
+    "name": "@napi-rs/keyring-linux-arm-gnueabihf",
+    "version": "2.1.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.third-party.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@napi-rs/keyring-linux-arm64-gnu",
+    "name": "@napi-rs/keyring-linux-arm64-gnu",
+    "version": "2.1.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.third-party.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@napi-rs/keyring-linux-arm64-musl",
+    "name": "@napi-rs/keyring-linux-arm64-musl",
+    "version": "2.1.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.third-party.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@napi-rs/keyring-linux-riscv64-gnu",
+    "name": "@napi-rs/keyring-linux-riscv64-gnu",
+    "version": "2.1.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.third-party.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@napi-rs/keyring-linux-x64-gnu",
+    "name": "@napi-rs/keyring-linux-x64-gnu",
+    "version": "2.1.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.third-party.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@napi-rs/keyring-linux-x64-musl",
+    "name": "@napi-rs/keyring-linux-x64-musl",
+    "version": "2.1.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.third-party.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@napi-rs/keyring-win32-arm64-msvc",
+    "name": "@napi-rs/keyring-win32-arm64-msvc",
+    "version": "2.1.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.third-party.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@napi-rs/keyring-win32-ia32-msvc",
+    "name": "@napi-rs/keyring-win32-ia32-msvc",
+    "version": "2.1.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.third-party.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@napi-rs/keyring-win32-x64-msvc",
+    "name": "@napi-rs/keyring-win32-x64-msvc",
+    "version": "2.1.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.third-party.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@protobufjs/aspromise",
+    "name": "@protobufjs/aspromise",
+    "version": "1.1.2",
+    "license": "BSD-3-Clause",
+    "declared": "BSD-3-Clause",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@protobufjs/base64",
+    "name": "@protobufjs/base64",
+    "version": "1.1.2",
+    "license": "BSD-3-Clause",
+    "declared": "BSD-3-Clause",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@protobufjs/codegen",
+    "name": "@protobufjs/codegen",
+    "version": "2.0.5",
+    "license": "BSD-3-Clause",
+    "declared": "BSD-3-Clause",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@protobufjs/eventemitter",
+    "name": "@protobufjs/eventemitter",
+    "version": "1.1.1",
+    "license": "BSD-3-Clause",
+    "declared": "BSD-3-Clause",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@protobufjs/fetch",
+    "name": "@protobufjs/fetch",
+    "version": "1.1.1",
+    "license": "BSD-3-Clause",
+    "declared": "BSD-3-Clause",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@protobufjs/float",
+    "name": "@protobufjs/float",
+    "version": "1.0.2",
+    "license": "BSD-3-Clause",
+    "declared": "BSD-3-Clause",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@protobufjs/path",
+    "name": "@protobufjs/path",
+    "version": "1.1.2",
+    "license": "BSD-3-Clause",
+    "declared": "BSD-3-Clause",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@protobufjs/pool",
+    "name": "@protobufjs/pool",
+    "version": "1.1.0",
+    "license": "BSD-3-Clause",
+    "declared": "BSD-3-Clause",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@protobufjs/utf8",
+    "name": "@protobufjs/utf8",
+    "version": "1.1.2",
+    "license": "BSD-3-Clause",
+    "declared": "BSD-3-Clause",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@silvia-odwyer/photon-node",
+    "name": "@silvia-odwyer/photon-node",
+    "version": "0.3.4",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@smithy/core",
+    "name": "@smithy/core",
+    "version": "3.44.0",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@smithy/credential-provider-imds",
+    "name": "@smithy/credential-provider-imds",
+    "version": "4.6.1",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@smithy/fetch-http-handler",
+    "name": "@smithy/fetch-http-handler",
+    "version": "5.8.1",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@smithy/node-http-handler",
+    "name": "@smithy/node-http-handler",
+    "version": "4.12.1",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@smithy/signature-v4",
+    "name": "@smithy/signature-v4",
+    "version": "5.8.0",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@smithy/types",
+    "name": "@smithy/types",
+    "version": "4.22.0",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@types/node",
+    "name": "@types/node",
+    "version": "24.19.5",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@types/retry",
+    "name": "@types/retry",
+    "version": "0.12.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/@typescript/typescript-aix-ppc64",
+    "name": "@typescript/typescript-aix-ppc64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-android-arm64",
+    "name": "@typescript/typescript-android-arm64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-darwin-arm64",
+    "name": "@typescript/typescript-darwin-arm64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-darwin-x64",
+    "name": "@typescript/typescript-darwin-x64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-freebsd-arm64",
+    "name": "@typescript/typescript-freebsd-arm64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-freebsd-x64",
+    "name": "@typescript/typescript-freebsd-x64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-linux-arm",
+    "name": "@typescript/typescript-linux-arm",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-linux-arm64",
+    "name": "@typescript/typescript-linux-arm64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-linux-loong64",
+    "name": "@typescript/typescript-linux-loong64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-linux-mips64el",
+    "name": "@typescript/typescript-linux-mips64el",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-linux-ppc64",
+    "name": "@typescript/typescript-linux-ppc64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-linux-riscv64",
+    "name": "@typescript/typescript-linux-riscv64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-linux-s390x",
+    "name": "@typescript/typescript-linux-s390x",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-linux-x64",
+    "name": "@typescript/typescript-linux-x64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-netbsd-arm64",
+    "name": "@typescript/typescript-netbsd-arm64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-netbsd-x64",
+    "name": "@typescript/typescript-netbsd-x64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-openbsd-arm64",
+    "name": "@typescript/typescript-openbsd-arm64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-openbsd-x64",
+    "name": "@typescript/typescript-openbsd-x64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-sunos-x64",
+    "name": "@typescript/typescript-sunos-x64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-win32-arm64",
+    "name": "@typescript/typescript-win32-arm64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/@typescript/typescript-win32-x64",
+    "name": "@typescript/typescript-win32-x64",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": true
+  },
+  {
+    "path": "node_modules/agent-base",
+    "name": "agent-base",
+    "version": "9.0.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/balanced-match",
+    "name": "balanced-match",
+    "version": "4.0.4",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/base64-js",
+    "name": "base64-js",
+    "version": "1.5.1",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/bignumber.js",
+    "name": "bignumber.js",
+    "version": "9.3.1",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENCE.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/bowser",
+    "name": "bowser",
+    "version": "2.15.1",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/brace-expansion",
+    "name": "brace-expansion",
+    "version": "5.0.12",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/buffer-equal-constant-time",
+    "name": "buffer-equal-constant-time",
+    "version": "1.0.1",
+    "license": "BSD-3-Clause",
+    "declared": "BSD-3-Clause",
+    "evidence": [
+      "LICENSE.txt"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/chalk",
+    "name": "chalk",
+    "version": "6.0.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "license"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/cross-spawn",
+    "name": "cross-spawn",
+    "version": "7.1.2",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/data-uri-to-buffer",
+    "name": "data-uri-to-buffer",
+    "version": "4.0.1",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/debug",
+    "name": "debug",
+    "version": "4.4.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/diff",
+    "name": "diff",
+    "version": "8.0.4",
+    "license": "BSD-3-Clause",
+    "declared": "BSD-3-Clause",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/ecdsa-sig-formatter",
+    "name": "ecdsa-sig-formatter",
+    "version": "1.0.11",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/extend",
+    "name": "extend",
+    "version": "3.0.2",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/fetch-blob",
+    "name": "fetch-blob",
+    "version": "3.2.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/formdata-polyfill",
+    "name": "formdata-polyfill",
+    "version": "4.0.10",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/gaxios",
+    "name": "gaxios",
+    "version": "7.3.1",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/gaxios/node_modules/agent-base",
+    "name": "agent-base",
+    "version": "7.1.4",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/gaxios/node_modules/https-proxy-agent",
+    "name": "https-proxy-agent",
+    "version": "7.0.7",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/gcp-metadata",
+    "name": "gcp-metadata",
+    "version": "8.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/get-east-asian-width",
+    "name": "get-east-asian-width",
+    "version": "1.6.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "license"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/google-auth-library",
+    "name": "google-auth-library",
+    "version": "10.9.1",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/google-logging-utils",
+    "name": "google-logging-utils",
+    "version": "1.1.3",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/graceful-fs",
+    "name": "graceful-fs",
+    "version": "4.2.12",
+    "license": "BlueOak-1.0.0",
+    "declared": "BlueOak-1.0.0",
+    "evidence": [
+      "LICENSE.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/highlight.js",
+    "name": "highlight.js",
+    "version": "10.7.3",
+    "license": "BSD-3-Clause",
+    "declared": "BSD-3-Clause",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/hosted-git-info",
+    "name": "hosted-git-info",
+    "version": "9.0.3",
+    "license": "ISC",
+    "declared": "ISC",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/http-proxy-agent",
+    "name": "http-proxy-agent",
+    "version": "9.1.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/https-proxy-agent",
+    "name": "https-proxy-agent",
+    "version": "9.1.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/ignore",
+    "name": "ignore",
+    "version": "7.0.8",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE-MIT"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/isexe",
+    "name": "isexe",
+    "version": "2.0.0",
+    "license": "ISC",
+    "declared": "ISC",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/jiti",
+    "name": "jiti",
+    "version": "2.7.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/jose",
+    "name": "jose",
+    "version": "6.3.1",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/json-bigint",
+    "name": "json-bigint",
+    "version": "1.0.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/json-schema-to-ts",
+    "name": "json-schema-to-ts",
+    "version": "3.1.1",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/jwa",
+    "name": "jwa",
+    "version": "2.0.2",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/jws",
+    "name": "jws",
+    "version": "4.0.1",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/long",
+    "name": "long",
+    "version": "5.3.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/lovely-mermaid",
+    "name": "lovely-mermaid",
+    "version": "0.3.3",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/lru-cache",
+    "name": "lru-cache",
+    "version": "11.6.8",
+    "license": "BlueOak-1.0.0",
+    "declared": "BlueOak-1.0.0",
+    "evidence": [
+      "LICENSE.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/marked",
+    "name": "marked",
+    "version": "18.0.11",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/marked-cjk-friendly",
+    "name": "marked-cjk-friendly",
+    "version": "0.1.2",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/minimatch",
+    "name": "minimatch",
+    "version": "11.0.25",
+    "license": "BlueOak-1.0.0",
+    "declared": "BlueOak-1.0.0",
+    "evidence": [
+      "LICENSE.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/minimatch/node_modules/brace-expansion",
+    "name": "brace-expansion",
+    "version": "5.1.6",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/ms",
+    "name": "ms",
+    "version": "2.1.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "license.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/node-domexception",
+    "name": "node-domexception",
+    "version": "1.0.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/node-fetch",
+    "name": "node-fetch",
+    "version": "3.3.2",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE.md"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/openai",
+    "name": "openai",
+    "version": "7.59.0",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/p-retry",
+    "name": "p-retry",
+    "version": "4.6.2",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "license"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/partial-json",
+    "name": "partial-json",
+    "version": "0.1.7",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/path-key",
+    "name": "path-key",
+    "version": "3.1.1",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "license"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/proper-lockfile",
+    "name": "proper-lockfile",
+    "version": "4.1.2",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/proper-lockfile/node_modules/retry",
+    "name": "retry",
+    "version": "0.12.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "License"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/protobufjs",
+    "name": "protobufjs",
+    "version": "7.6.6",
+    "license": "BSD-3-Clause",
+    "declared": "BSD-3-Clause",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": true,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/proxy-agent-negotiate",
+    "name": "proxy-agent-negotiate",
+    "version": "1.1.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/quickjs-wasi",
+    "name": "quickjs-wasi",
+    "version": "3.6.2",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/retry",
+    "name": "retry",
+    "version": "0.13.1",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "License"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/safe-buffer",
+    "name": "safe-buffer",
+    "version": "5.2.1",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/semver",
+    "name": "semver",
+    "version": "7.8.6",
+    "license": "ISC",
+    "declared": "ISC",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/shebang-command",
+    "name": "shebang-command",
+    "version": "2.0.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "license"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/shebang-regex",
+    "name": "shebang-regex",
+    "version": "3.0.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "license"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/signal-exit",
+    "name": "signal-exit",
+    "version": "3.0.7",
+    "license": "ISC",
+    "declared": "ISC",
+    "evidence": [
+      "LICENSE.txt"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/standardwebhooks",
+    "name": "standardwebhooks",
+    "version": "1.4.2",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/ts-algebra",
+    "name": "ts-algebra",
+    "version": "2.0.0",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/tslib",
+    "name": "tslib",
+    "version": "2.9.1",
+    "license": "0BSD",
+    "declared": "0BSD",
+    "evidence": [
+      "CopyrightNotice.txt",
+      "LICENSE.txt"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/typebox",
+    "name": "typebox",
+    "version": "1.3.27",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "license"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/typescript",
+    "name": "typescript",
+    "version": "7.1.2",
+    "license": "Apache-2.0",
+    "declared": "Apache-2.0",
+    "evidence": [
+      "LICENSE",
+      "NOTICE.txt"
+    ],
+    "script": false,
+    "dev": true,
+    "optional": false
+  },
+  {
+    "path": "node_modules/undici",
+    "name": "undici",
+    "version": "8.12.4",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/undici-types",
+    "name": "undici-types",
+    "version": "7.24.6",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/web-streams-polyfill",
+    "name": "web-streams-polyfill",
+    "version": "3.3.3",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/which",
+    "name": "which",
+    "version": "2.0.2",
+    "license": "ISC",
+    "declared": "ISC",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/ws",
+    "name": "ws",
+    "version": "8.23.4",
+    "license": "MIT",
+    "declared": "MIT",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  },
+  {
+    "path": "node_modules/yaml",
+    "name": "yaml",
+    "version": "2.9.0",
+    "license": "ISC",
+    "declared": "ISC",
+    "evidence": [
+      "LICENSE"
+    ],
+    "script": false,
+    "dev": false,
+    "optional": false
+  }
+]

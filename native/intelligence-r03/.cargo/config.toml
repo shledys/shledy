@@ -1,0 +1,5 @@
+# The worktree path contains non-ASCII characters; the self-contained GNU ld
+# fails to write outputs there. rust-lld handles Unicode paths.
+[target.x86_64-pc-windows-gnu]
+linker = "rust-lld"
+rustflags = ["-C", "linker-flavor=ld.lld"]

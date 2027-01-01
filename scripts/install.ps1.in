@@ -1,0 +1,42 @@
+& {
+ $ErrorActionPreference='Stop'
+ if([Environment]::OSVersion.Platform -ne 'Win32NT' -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64'){throw 'Use Windows x64 PowerShell.'}
+ $version='0.1.0-alpha.1'
+ $expected='@HASH@'
+ $url='https://shledy.com/releases/shledy-0.1.0-alpha.1-win-x64.zip'
+ $root=Join-Path $env:LOCALAPPDATA 'Programs\ShledyAlpha'
+ $dest=Join-Path $root "$version-$($expected.Substring(0,12))"
+ $bin=Join-Path $root 'bin'
+ $archive=Join-Path $env:TEMP ("shledy-"+[guid]::NewGuid()+'.zip')
+ $work=Join-Path $root ('stage-'+[guid]::NewGuid())
+ foreach($path in @($root,$bin,$dest)){
+  if((Test-Path -LiteralPath $path) -and ((Get-Item -LiteralPath $path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Unexpected install link.'}
+ }
+ $launcher=Join-Path $bin 'shledy.cmd'
+ if((Test-Path -LiteralPath $launcher) -and ((Get-Item -LiteralPath $launcher -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Unexpected launcher link.'}
+ try {
+  if(!(Test-Path -LiteralPath $dest)){
+   [void][IO.Directory]::CreateDirectory($work)
+   Write-Host "Downloading Shledy $version for Windows x64..."
+   $ProgressPreference='SilentlyContinue'
+   Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $archive -MaximumRedirection 0
+   if((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected){throw 'SHA-256 mismatch. Installation stopped.'}
+   & "$env:SystemRoot\System32\tar.exe" -xf $archive -C $work
+   if($LASTEXITCODE){throw 'Extraction failed.'}
+   [IO.Directory]::Move($work,$dest)
+  }
+  $v=& "$dest\node.exe" "$dest\scripts\shledy.mjs" --version
+  if($LASTEXITCODE -or $v -ne "Shledy $version"){throw 'Version check failed.'}
+  [void][IO.Directory]::CreateDirectory($bin)
+  $leaf=Split-Path $dest -Leaf
+  $cmd='@echo off'+"`r`n"+'"%~dp0..\'+$leaf+'\node.exe" "%~dp0..\'+$leaf+'\scripts\shledy.mjs" %*'
+  [IO.File]::WriteAllText($launcher,$cmd,[Text.Encoding]::ASCII)
+  $old=[Environment]::GetEnvironmentVariable('Path','User')
+  if(($old -split ';') -notcontains $bin){[Environment]::SetEnvironmentVariable('Path',("$bin;$old").TrimEnd(';'),'User')}
+  if(($env:PATH -split ';') -notcontains $bin){$env:PATH="$bin;$env:PATH"}
+  Write-Host "$v ready. Run shledy in a trusted project."
+ } finally {
+  if(Test-Path -LiteralPath $archive){Remove-Item -LiteralPath $archive -Force}
+  if((Test-Path -LiteralPath $work) -and (Split-Path $work -Parent) -eq $root -and (Split-Path $work -Leaf) -match '^stage-[0-9a-f-]{36}$'){Remove-Item -LiteralPath $work -Recurse -Force}
+ }
+}

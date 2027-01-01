@@ -1,0 +1,17 @@
+import {createServer} from 'node:http'
+import {createReadStream,statSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+const test=process.argv.includes('--test')
+const base=new URL('../',import.meta.url)
+const types={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',ps1:'text/plain',zip:'application/zip'}
+createServer((req,res)=>{
+ const url=new URL(req.url,'http://127.0.0.1')
+ const path=url.pathname==='/'?'index.html':url.pathname.slice(1)
+ const release=path==='install.ps1'||path==='releases/shledy-0.1.0-alpha.1-win-x64.zip'
+ if(!/^[a-zA-Z0-9.-]+\.(html|css|js|svg)$/.test(path)&&!release){res.writeHead(404).end();return}
+ const file=fileURLToPath(new URL(release?'release/'+path.split('/').at(-1):'site/'+path,base))
+ const s=statSync(file,{throwIfNoEntry:false})
+ if(!s?.isFile()){res.writeHead(404).end();return}
+ res.writeHead(200,{'Content-Length':s.size,'Content-Type':types[path.split('.').at(-1)],'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'})
+ createReadStream(file).pipe(res)
+}).listen(test?0:8791,'127.0.0.1',function(){console.log('http://127.0.0.1:'+this.address().port)})
