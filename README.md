@@ -35,6 +35,14 @@ Choose **Google / Gemini** in `/connect`. Select **Gemini API key** for the Shle
 
 Use `/model` and `/effort` to select options available to your account. Antigravity runs in its own default permission mode in a single trusted folder. Its own rules apply. Changes are direct and Shledy budgets and `/undo` do not apply. Ctrl+C cancels a turn. Use `/new` for a new session.
 
+## While Shledy works
+
+Type a follow-up and press Enter to queue it. Esc cancels the running turn and starts the next queued message after cleanup. Completed commands are not rolled back. The queue lives in this terminal only.
+
+Use `/attach "path"` or `/attach` for the Windows clipboard, then send a message. Use `/detach` to clear attachments. Vision support depends on the provider and model. PNG, JPEG and WebP are supported up to four images and 5 MiB combined.
+
+`/usage` shows reported usage and available timing data. ChatGPT plan balances may only be visible in your account settings.
+
 ## Try a small fix
 
 Start on a clean branch. For example, imagine a shopping cart that charges for only one item when you order two.

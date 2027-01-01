@@ -57,11 +57,13 @@ export async function runProduct({state,sessionId,source,task,saved,provider,pro
   const canRetry=Boolean(options.interactiveReply&&!options.maxTokens);
   const physicalBudget=canRetry?Math.min(64,maxRequests+16):maxRequests;
   if(providerId==='opencode-go')await provider.begin({source:saved?.source??source,sessionId,model,effort,maxRequests:physicalBudget,deadlineMs,team:options.team});
+  control.throwIfAborted();
   const verified=new Map();
   const chat=mode==='plan'&&!saved&&!isolatedEvaluation&&!writablePaths&&!options.team&&!options.verify&&!options.config&&!options.skill&&smallTalk(task);
   const workspace=saved&&!saved.chat?await openWorkspace(saved.workspace):
     await createWorkspace(saved?.source??source,join(state,'workspace-state'),undefined,
-      entries=>{for(const row of entries)verified.set(row.path,row.bytes);},visible,chat);
+      entries=>{for(const row of entries)verified.set(row.path,row.bytes);},visible,chat,control);
+  control.throwIfAborted();
   if(saved&&(workspace.sourceRoot!==saved.source||saved.sessionId!==sessionId||
     saved.engine!=='core092'||saved.mode&&saved.mode!==mode))throw Error('SESSION_MISMATCH');
   if(saved&&!saved.chat){
@@ -81,7 +83,7 @@ export async function runProduct({state,sessionId,source,task,saved,provider,pro
     const record={v:1,...linkage,engine:'core092',chat:true,mode,offline:!budget,sessionId,source:workspace.sourceRoot,workspace,patch,patchHash:digest(''),routingId,provider:providerId==='chatgpt'?'siwc':providerId,model,effort,task:prompt,receipts,history:[],pending:[],scope:{selected:0,eligible:0,writable:0,partial:true},complete:false,changed:false,answer:'',stop:'INTERRUPTED',updatedAt:new Date().toISOString()};
     const checkpoint=join(state,'pi-session.json');
     await saveJson(checkpoint,record);
-    const product=productTransport({provider,providerId,sessionId,source:workspace.sourceRoot,routingId,begun:true,model,effort,maxRequests:1,deadlineMs,signal:control,onStep,receipts,budget,retryTransient:canRetry,retryDelaysMs:options.retryDelaysMs,onFailure:code=>{record.stop=code},onRecovered:()=>{record.stop=null}});
+    const product=productTransport({images:options.images,provider,providerId,sessionId,source:workspace.sourceRoot,routingId,begun:true,model,effort,maxRequests:1,deadlineMs,signal:control,onStep,receipts,budget,retryTransient:canRetry,retryDelaysMs:options.retryDelaysMs,onFailure:code=>{record.stop=code},onRecovered:()=>{record.stop=null}});
     try{
       guard.check();
       const chatReq={scope:{turnId:randomUUID()},protocolEventId:randomUUID(),model:product.model,input:[{type:'message',role:'developer',content:chatPrompt},...(priorTurns.length?[{type:'message',role:'user',content:contextNotes({history:priorTurns,verified:new Map(),paths:[]})}]:[]),{type:'message',role:'user',content:prompt}],tools:[]};
@@ -139,7 +141,7 @@ export async function runProduct({state,sessionId,source,task,saved,provider,pro
       }));
       const snapshot=hashTree(sourceDir);
       if(!snapshot.ok||snapshot.files.length!==files.size)throw Error('INVALID_SNAPSHOT');
-      const product=productTransport({provider,providerId,sessionId,source:workspace.sourceRoot,routingId,begun:true,
+      const product=productTransport({images:options.images,provider,providerId,sessionId,source:workspace.sourceRoot,routingId,begun:true,
         model,effort,maxRequests,deadlineMs,signal:control,onStep,receipts,budget,
         retryTransient:canRetry,retryDelaysMs:options.retryDelaysMs,
         onFailure(code){providerFailure=code;},

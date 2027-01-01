@@ -129,14 +129,30 @@ export async function listAllowedTextFiles(root:string,visit?:(path:string,bytes
  async function walk(folder:string,prefix:string,depth:number):Promise<void>{
   if(depth>32){partial=true;return;}let names:string[]=[];
   try{const d=await opendir(folder);for await(const ent of d){if(++count>24_000){partial=true;stopped=true;break;}names.push(ent.name);}}catch{partial=true;return;}
-  names=names.sort();for(const name of names){signal?.throwIfAborted();if(stopped)return;const rel=prefix?prefix+'/'+name:name;try{validateRelative(rel);}catch{continue;}
-   try{const p=join(folder,name),s=await lstat(p);if(s.isSymbolicLink()||!eqPath(await realpath(p),p))continue;
-    if(s.isDirectory()){await walk(p,rel,depth+1);continue;}
-    if(!s.isFile()||s.nlink!==1)continue;
-    if(s.size>MAX_FILE){partial=true;continue;}
-    if(paths.length>=MAX_FILES||bytes+s.size>MAX_TREE_BYTES){partial=true;stopped=true;return;}
-    const b=await readVerifiedFileBytes(p,s);paths.push(rel);bytes+=b.length;visit?.(rel,b,s.mode);
-   }catch(e){if(!['NOT_TEXT','SENSITIVE','PATH_DENIED'].includes(errorCode(e)))partial=true;}
+  names.sort();
+  // Bound in-flight reads and retain deterministic depth-first admission order.
+  for(let start=0;start<names.length;start+=8){
+   signal?.throwIfAborted();if(stopped)return;
+   const batch=await Promise.all(names.slice(start,start+8).map(async name=>{
+    const rel=prefix?prefix+'/'+name:name;
+    try{validateRelative(rel);}catch{return;}
+    try{
+     const p=join(folder,name),s=await lstat(p);
+     if(s.isSymbolicLink()||!eqPath(await realpath(p),p))return;
+     if(s.isDirectory())return {p,rel};
+     if(!s.isFile()||s.nlink!==1)return;
+     if(s.size>MAX_FILE){partial=true;return;}
+     return {p,rel,b:await readVerifiedFileBytes(p,s),mode:s.mode};
+    }catch(e){if(!['NOT_TEXT','SENSITIVE','PATH_DENIED'].includes(errorCode(e)))partial=true;return;}
+   }));
+   for(const entry of batch){
+    signal?.throwIfAborted();if(stopped)return;
+    if(!entry)continue;
+    const {p,rel,b}=entry;
+    if(!b){try{if(!(await lstat(p)).isDirectory()||!eqPath(await realpath(p),p)){partial=true;continue;}}catch{partial=true;continue;}await walk(p,rel,depth+1);continue;}
+    if(paths.length>=MAX_FILES||bytes+b.length>MAX_TREE_BYTES){partial=true;stopped=true;return;}
+    paths.push(rel);bytes+=b.length;visit?.(rel,b,entry.mode);
+   }
   }
  }
  await walk(r,'',0);signal?.throwIfAborted();return{paths,partial};

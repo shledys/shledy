@@ -21,6 +21,7 @@ export function screen(sh){
  const out=sh.output,write=s=>out.write(s)
  const title=process.title
  let operationRow,operationCounts=new Map()
+ let composing=false,queued=0,stopping=false,noticeText='',started=0
  let meter,clock,lastPaint=0,draft='',flush
  function resetDraft(){clearTimeout(flush);flush=null;draft=''}
  let previous=[],input={},options=[],active=0,query='',history=[],offset=0,usage,progress='',busy=false
@@ -85,7 +86,9 @@ export function screen(sh){
          else for(const part of wrapText(text,w))entries.push(plain+fit(part,w))
        }
      }
-     if(busy)entries.push(white+fit(meter?.line()||progress||'Working…   Ctrl+C stop',w))
+     if(busy)entries.push(white+fit(stopping?'Stopping…':meter?.line()||progress||'Preparing… '+((performance.now()-started)/1000).toFixed(1)+'s',w))
+     if(noticeText&&!input.dialog)entries.push(dim+fit(noticeText,w))
+     if(busy&&composing)entries.push(dim+fit((queued?'Queued '+queued+' · ':'')+'Enter queue · Esc stop'+(queued?' and send next':''),w))
      const available=Math.max(0,bottom-head)
      offset=Math.max(0,Math.min(offset,entries.length-available))
      const end=entries.length-offset
@@ -94,22 +97,22 @@ export function screen(sh){
      const confirm=input.promptText&&input.promptText!=='❯ '
      const shown=input.dialog?fit(input.shown||'',Math.max(8,w-32)):confirm?fit(input.shown||'',4):input.shown||''
      const prompt=input.dialog?fit(input.promptText,w-14)+' > ':confirm&&input.promptText.startsWith('Allow')?fit(input.promptText,w-7):confirm?fit(input.promptText.replace(/\s*\[y\/N\]\s*$/,''),w-15)+' [y/N] ':'> '
-     const hint=busy?'Ctrl+C  stop':'Enter a task or / for commands'
+     const hint=busy?(composing?'Type another message':'Ctrl+C  stop'):'Enter a task or / for commands'
      at(height-5,rule)
-     at(height-4,white+' '+prompt+(shown?safe(shown):confirm?'':dim+fit(hint,w-4)))
+     at(height-4,white+' '+prompt+(!confirm&&sh.images?.length?'['+sh.images.length+' image] ':'')+(shown?safe(shown):confirm?'':dim+fit(hint,w-4)))
      at(height-3,rule)
      const stats=usage?.total!=null?usage.total.toLocaleString('en-US')+' tokens'+(usage.cachePercent!=null?' · cache '+usage.cachePercent+'%':''):'v'+VERSION
      const model=!sh.forced&&!sh.offlinePath&&!sh.currentSessionId&&s.provider==='chatgpt'?'Choose a provider · /connect':s.provider+' / '+s.model+(s.effort==='none'?'':' · '+s.effort)
      const telemetry=meter?.stats()
      at(height-2,plain+pair(model,dim+(busy&&telemetry?telemetry:stats)))
      if(telemetry&&(!busy||visibleWidth(model+telemetry)+12>w))at(height-1,dim+fit(telemetry,w))
-     cx=Math.min(cols,pad+2+visibleWidth(prompt)+visibleWidth(shown)-(input.after||0))
+     cx=Math.min(cols,pad+2+visibleWidth(prompt)+(!confirm&&sh.images?.length?('['+sh.images.length+' image] ').length:0)+visibleWidth(shown)-(input.after||0))
    }
    const redraw=lastWidth!==cols||previous.length!==height
    let frame=ESC+'?25l'+(redraw?ESC+'2J':'')
    for(let i=0;i<lines.length;i++)if(redraw||previous[i]!==lines[i])frame+=place(i+1,pad+1)+reset+ESC+'2K'+lines[i]+reset
    previous=lines;lastWidth=cols
-   write(frame+place(cy,cx)+(busy||splash?'':ESC+'?25h'))
+   write(frame+place(cy,cx)+((busy&&!composing)||splash?'':ESC+'?25h'))
  }
  function stop(){if(!splash)return;splash=false;clearInterval(timer);previous=[]}
  function append(text,color=plain){
@@ -138,8 +141,10 @@ export function screen(sh){
    },
    notice(text){if(sh.acp)usage=null;progress=text;busy=true;options=[];input={};paint()},
    key(key){stop();if(key==='page-up'||key==='page-down'){offset+=(key==='page-up'?1:-1)*Math.max(2,(out.rows||24)-13);paint();return true}offset=0},
-   frame(state){if(state.shown||state.promptText!=='❯ ')stop();input=state;busy=false;paint()},
-   start(line){resetDraft();stop();meter=null;busy=true;offset=0;progress='';options=[];input={};if(history.length)append('');append('> '+line,white);paint()},
+   warn(t){noticeText=t;paint()},
+   draft(text,n,stop){composing=true;busy=true;queued=n;stopping=stop;noticeText='';input={shown:[...text].slice(-Math.max(8,(out.columns||80)-30)).join('')};paint()},
+   frame(state){composing=false;if(state.shown||state.promptText!=='❯ ')stop();input=state;busy=false;paint()},
+   start(line){composing=false;started=performance.now();noticeText='';resetDraft();clearInterval(clock);clock=setInterval(()=>{if(busy)paint()},300);clock.unref?.();stop();meter=null;busy=true;offset=0;progress='';options=[];input={};if(history.length)append('');append('> '+line,white);paint()},
    step(ev){
      if((ev.type==='request'||ev.type==='retry')&&!meter){meter=activity();usage=null;clock??=setInterval(()=>{if(busy&&meter)paint()},450);clock.unref?.()}
      if(!meter)return

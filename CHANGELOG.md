@@ -1,5 +1,9 @@
 # Shledy 0.1 Alpha
 
+## v0.1.0-alpha.4
+
+Queue follow-ups, cancel with Esc and attach images. ChatGPT streams text as it arrives. Faster workspace scans and session usage diagnostics.
+
 ## v0.1.0-alpha.3
 
 Google Antigravity via ACP, browser sign-in when required, permission requests and model selection. The ChatGPT CLI catalog now comes from the signed-in profile.

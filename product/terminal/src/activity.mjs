@@ -10,6 +10,7 @@ export function activity(now=()=>performance.now(),wall=()=>Date.now()){
     }else if(e.type==='retry'){
       stream=false;phase='Reconnecting'
       retry={attempt:e.attempt,maxAttempts:e.maxAttempts,retryAt:e.retryAt}
+    }else if(e.type==='dispatched'){phase='Waiting for model';request=now()
     }else if(e.type==='delta'){
       retry=null;bytes+=e.bytes;if(e.phase==='thinking')replayBytes+=e.bytes;phase=phases[e.phase]??'Generating'
     }else if(e.type==='receipt'){

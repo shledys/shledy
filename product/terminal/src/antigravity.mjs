@@ -101,6 +101,7 @@ export class GoogleSession{
  }
  async init(sh){
   const hello=await this.call('initialize',{protocolVersion:1,clientCapabilities:{},clientInfo:{name:'shledy',version:VERSION}})
+  this.vision=hello.agentCapabilities?.promptCapabilities?.image===true
   if(hello.protocolVersion!==1)throw fail('protocol')
   const create=()=>this.call('session/new',{cwd:this.cwd,mcpServers:[]})
   let r
@@ -130,9 +131,10 @@ export class GoogleSession{
   this.stopTimer=setTimeout(()=>this.close('cancel'),5000)
  }
  async prompt(sh,text){
+  if(sh.turnImages?.length&&!this.vision)return sh.writeOut('This Antigravity session does not support images.')
   this.turn=sh;this.answer='';this.cancelling=false
   try{
-   const result=await this.call('session/prompt',{sessionId:this.id,prompt:[{type:'text',text}]},1800000)
+   const result=await this.call('session/prompt',{sessionId:this.id,prompt:[{type:'text',text},...(sh.turnImages??[]).map(image=>({type:'image',...image}))]},1800000)
    if(this.answer)sh.writeOut(this.answer)
    if(result.stopReason!=='end_turn')sh.writeOut('Antigravity · '+clean(result.stopReason))
   }finally{

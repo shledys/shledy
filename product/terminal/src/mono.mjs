@@ -1,3 +1,4 @@
+import {attach} from './images.mjs'
 import {google} from './antigravity.mjs'
 import {workflow,workflowCommands,turnContext} from './workflow.mjs'
 import {subscription} from './limits.mjs'
@@ -16,7 +17,7 @@ import {screen} from './screen.mjs'
 const clean=x=>String(x).replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,' ')
 const commands={
 
- connect:'Connect a provider',model:'Select model',effort:'Reasoning effort',permission:'Permissions · Shift+Tab',folder:'Link folders · /folder link PATH',
+ attach:'Attach clipboard image or /attach PATH',detach:'Clear attached images',connect:'Connect a provider',model:'Select model',effort:'Reasoning effort',permission:'Permissions · Shift+Tab',folder:'Link folders · /folder link PATH',
  budget:'Request and token limits',usage:'Subscription limits and resets',tokens:'Session tokens and cache',diff:'Show diff',apply:'Confirm and apply patch',
  undo:'Undo applied changes',why:'Explain file selection',context:'Inspect context',quality:'Review patch',
 sessions:'List sessions',
@@ -88,6 +89,9 @@ async function report(sh,cmd,id){
 export async function execute(sh,line){
  const [cmd,...args]=line.slice(1).trim().split(/\s+/)
  const cur=sh.getSelection()
+ if(cmd==='attach')return msg(sh,attach(sh,line.slice(7)))
+ if(cmd==='detach'){sh.images=[];return msg(sh,'Attachments cleared.')}
+ if(sh.images?.length&&['connect','model','auth'].includes(cmd))return msg(sh,'Send or /detach images before changing the connection.')
  if(cur.provider==='antigravity'){
   if(cmd==='help')return msg(sh,'Antigravity · /model /effort /new /status /usage /connect /exit · Ctrl+C cancels')
   if(!line.startsWith('/'))return google(sh,'prompt',line)
@@ -179,7 +183,11 @@ export async function execute(sh,line){
    const offline=!!sh.offlinePath||sh.restrictions?.network==='off'
    const source=provider==='opencode-go'&&!offline?await (await accessFor(sh)).check():null
    if(provider==='opencode-go'&&!offline&&sh.restrictions?.network==='ask'&&!await authorize(sh,'network','opencode.ai'))return msg(sh,'Network denied')
-   for(const row of await subscription(provider,source,{offline}))msg(sh,row)
+   const rows=sh.meters.get(provider+(provider==='chatgpt'?':'+sh.authProfile:''))
+   const clock=sh.timings.get(provider+(provider==='chatgpt'?':'+sh.authProfile:''))
+   const snapshot=sh.limitSnapshot?.profile===sh.authProfile?sh.limitSnapshot:null
+   for(const row of await subscription(provider,source,{offline,rows,snapshot}))msg(sh,row)
+   if(clock?.ready!=null)msg(sh,['Last turn · preparation '+clock.ready+' ms',clock.sent!=null&&'dispatch '+clock.sent+' ms',clock.text!=null&&'first text '+clock.text+' ms'].filter(Boolean).join(' · ')+' from turn start')
    return
  }
  if(['apply','undo','resume','diff','status','tokens','quality','why','context'].includes(cmd)){
@@ -207,15 +215,41 @@ export async function interactive(sh){
  sh.transcript=true
  const view=screen(sh)
  const ui=palette(sh,view)
+ sh.images=[]
+
+ sh.meters=new Map()
+ sh.timings=new Map()
+ ui.attachment=line=>{if(line==='/detach'){sh.images=[];view.warn('Images cleared')}else view.warn(attach(sh,line.slice(7)))}
+
+ ui.image=()=>view.warn(attach(sh))
+ ui.takeImages=()=>sh.images.splice(0)
+ ui.draft=view.draft
+ ui.warn=view.warn
  const original={writeOut:sh.writeOut,writeErr:sh.writeErr,emitResult:sh.emitResult}
  sh.writeOut=sh.writeErr=view.append
  sh.preview=view.preview
  sh.notice=view.notice
- sh.monoStep=view.step
+ sh.monoStep=e=>{
+   const c=sh.turnClock
+   if(c){
+     const ms=Math.round(performance.now()-c.begin)
+     if(e.type==='request')c.ready??=ms
+     if(e.type==='dispatched')c.sent??=ms
+     if(e.type==='delta'&&e.phase==='answer'&&e.text)c.text??=ms
+   }
+   if(e.type==='limits'){sh.limitSnapshot={profile:sh.authProfile,at:Date.now(),fields:e.fields};return}
+   view.step(e)
+ }
  sh.emitResult=async result=>{
    let refused=false
-   try{await applyCompleted(sh,result)}catch(e){refused=true;if(e.message==='ROLLBACK_CONFLICT')view.append('Rollback conflict. Check all folders manually.')}finally{sh.permissions=null;sh.turnMode=null}
+   try{if(!sh.reader.stopping)await applyCompleted(sh,result)}catch(e){refused=true;if(e.message==='ROLLBACK_CONFLICT')view.append('Rollback conflict. Check all folders manually.')}finally{sh.permissions=null;sh.turnMode=null}
    const d=result.data
+   if(d?.usage&&d.provider){
+     const key=d.provider+(d.provider==='chatgpt'?':'+sh.authProfile:'')
+     if(sh.turnClock)sh.timings.set(key,sh.turnClock)
+     const rows=sh.meters.get(key)??new Map()
+     rows.set(d.sessionId,d.usage);sh.meters.set(key,rows)
+   }
    if(d?.sessionId&&Object.hasOwn(d,'answer')){
      if(sh.drafting&&d.complete)sh.outlineText=d.answer??''
      if(sh.conversation)sh.thread={id:d.sessionId,key:sh.conversation.key}
@@ -234,12 +268,16 @@ export async function interactive(sh){
    view.open()
    if(!sh.offlinePath&&sh.getAdapter&&!sh.opts?.core)sh.getAdapter().warmup?.().catch(()=>{})
    for(;;){
-     const r=await sh.reader.readLine('❯ ')
+     const r=sh.reader.nextMessage()??await sh.reader.readLine('❯ ')
      if(r.type==='eof')break
      if(r.type!=='line'||!r.line.trim())continue
-     view.start(r.line.trim())
+     const task=!r.line.trim().startsWith('/')
+     sh.turnImages=task?(r.images??ui.takeImages()):[]
+     view.start(r.line.trim()+(sh.turnImages.length?' ['+sh.turnImages.length+' image]':''))
+     if(task){sh.turnClock={begin:performance.now()};sh.reader.beginMessage()}
      try{if(await execute(sh,r.line.trim())===-1)break}
      catch(e){if(e.message==='ACCESS_DENIED'||r.line.startsWith('/folder'))msg(sh,'Folder access denied. Use /folder to list allowed folders.');else msg(sh,'Command unavailable. Check your model, options and profile. /help')}
+     finally{if(task){sh.turnClock=null;sh.reader.endMessage()};sh.turnImages=[]}
    }
    return 0
  }finally{sh.acp?.close();sh.preview=null;view.close();sh.reader.close();sh.reader=null;sh.notice=null;sh.monoStep=null;Object.assign(sh,original)}

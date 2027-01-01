@@ -907,7 +907,7 @@ export class Shell {
           sessionId, workspace: child.workspace, task: child.task, mode,
           providerId: selection.provider, model: selection.model, effort: selection.effort,
           maxRequests: this.maxRequests, timeoutSec: this.timeoutSec, signal: ac.signal, onStep,
-          options:{conversation:this.conversation,interactiveReply:this.mono===true,permissions:this.permissions,maxTokens:this.maxTokens,team:this.opts.team, allowRun:this.opts.allowRun, verify:this.opts.verify, config:this.opts.extensionsFile, skill:this.opts.skill},
+          options:{images:this.turnImages,conversation:this.conversation,interactiveReply:this.mono===true,permissions:this.permissions,maxTokens:this.maxTokens,team:this.opts.team, allowRun:this.opts.allowRun, verify:this.opts.verify, config:this.opts.extensionsFile, skill:this.opts.skill},
         });
       } else {
         result = await adapter.resumeTask({

@@ -17,8 +17,20 @@ export class Compatible{
     if(req.model!==this.#model)throw Error('MODEL_MISMATCH');
     const messages=transcript(req.input,this.#memo).map(({reasoning_content,...msg})=>reasoning_content?{...msg,reasoning_content}:msg);
     const tools=req.tools.map(({name,description,parameters})=>({type:'function',function:{name,description,parameters}}));
-    const body=JSON.stringify(encode(this.#type,this.#model,messages,tools,this.#memo));
-    if(Buffer.byteLength(body)>460000)throw Error('CONTEXT_LIMIT');
+    const payload=encode(this.#type,this.#model,messages,tools,this.#memo)
+    if(req.images?.length){
+      const parts=req.images.map(({mimeType,data})=>{
+        const url='data:'+mimeType+';base64,'+data
+        if(this.#type===2)return {type:'image',source:{type:'base64',media_type:mimeType,data}}
+        if(!this.#type)return {type:'image_url',image_url:{url}}
+        throw Error('Unsupported image protocol')
+      })
+      const target=payload.messages.findLast(m=>m.role==='user')
+      if(!target)throw Error('Missing user message')
+      target.content=[...(Array.isArray(target.content)?target.content:[{type:'text',text:target.content}]),...parts]
+    }
+    const body=JSON.stringify(payload);
+    if(Buffer.byteLength(body)>460000+(req.images??[]).reduce((n,i)=>n+i.data.length,0))throw Error('CONTEXT_LIMIT');
     return {body,headers:{}};
   }
   async stream(req,signal){

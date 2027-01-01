@@ -169,7 +169,14 @@ export class SiwcProvider implements ProviderPort{
    // No disk callback between the grant and actual dispatch. The ledger already
    // owns the sole reservation; observations only annotate that same attempt.
    if(observation)this.observeQuietly(observation);
+   try{onEvent?.({type:'dispatched'});}catch{}
    const rsp=await dispatched;
+   const fields:Record<string,string>={};
+   for(const name of ['x-ratelimit-remaining-requests','x-ratelimit-reset-requests','x-ratelimit-remaining-tokens','x-ratelimit-reset-tokens','retry-after']){
+    const val=rsp.headers.get(name);
+    if(val&&/^[0-9dhms.]{1,36}$/.test(val))fields[name]=val;
+   }
+   try{onEvent?.({type:'limits',fields});}catch{}
    const secrets=[tok,...(bodyKey?[bodyKey]:[]),...(sessionHeader?[sessionHeader]:[])];
    if(!rsp.ok){const f=await httpFailure(rsp,secrets,combined);result={status:'failed',code:f.code,message:f.message,httpStatus:f.status,usage:null};}
    else result=await consumeSSE(rsp,combined,onEvent,secrets,req.stage14===true||req.stage15===true?{stage14:true,...(req.stage16===true?{stage16:true}:{})}:undefined);

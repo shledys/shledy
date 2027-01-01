@@ -26,6 +26,7 @@ function csiTilde(params,pages) {
 
 function controlAction(code) {
   switch (code) {
+    case 0x16: return {type:'image'};
     case 0x03: return { type: 'ctrl-c' };
     case 0x04: return { type: 'ctrl-d' };
     case 0x15: return { type: 'ctrl-u' };
@@ -644,10 +645,25 @@ export function createLineReader({ input = process.stdin, output = process.stdou
     input.on('error', onTtyEnd);
   }
 
+  let composing=false,stopping=false,draft=new LineBuffer()
+  const queued=[]
+  function paintDraft(){
+    palette?.draft?.(draft.value,queued.length,stopping)
+  }
+  function stopTurn(){
+    if(stopping)return
+    stopping=true
+    if(waiting)finishLine({type:'cancel'})
+    interruptHandler?.()
+    paintDraft()
+  }
   let escTimer
   function onTtyData(chunk) {
     clearTimeout(escTimer)
-    if(dialog&&waiting&&String(chunk)==='\x1b'){
+    if(composing&&String(chunk)==='\x1b'){
+      const current=draft
+      escTimer=setTimeout(()=>{decoder.reset();if(composing&&draft===current)stopTurn()},45)
+    }else if(dialog&&waiting&&String(chunk)==='\x1b'){
       const active=dialog
       escTimer=setTimeout(()=>{if(waiting&&dialog===active){decoder.reset();finishLine({type:'cancel'})}},45)
     }else if(palette&&waiting&&String(chunk)==='\x1b'&&currentPrompt==='❯ '){
@@ -726,6 +742,26 @@ export function createLineReader({ input = process.stdin, output = process.stdou
   function handleAction(action) {
     if (closed) return;
     if (!action || typeof action !== 'object') return;
+    if(composing&&action.type==='ctrl-c'){stopTurn();return}
+    if(action.type==='image'&&palette?.image&&!dialog&&((waiting&&currentPrompt==='❯ ')||(!waiting&&composing))){
+      palette.image();return
+    }
+    if(composing&&!waiting){
+      if(action.type==='enter'){
+        const line=draft.value.trim()
+        if(!line)return
+        if(palette.attachment&&(/^\/attach(?:\s|$)/.test(line)||line==='/detach')){palette.attachment(line);draft=new LineBuffer();paintDraft();return}
+        if(line.startsWith('/')){
+          palette.warn('Send commands after the current turn. Ctrl+U clears the draft.')
+          return
+        }
+        queued.push({type:'line',line,images:palette.takeImages?.()})
+        pushHistory(line)
+        draft=new LineBuffer()
+      }else draft.apply(action)
+      paintDraft()
+      return
+    }
     if (!waiting) {
       // Busy: only Ctrl+C reaches the interrupt handler; everything else is ignored.
       if (action.type === 'ctrl-c' && typeof interruptHandler === 'function') {
@@ -825,7 +861,10 @@ export function createLineReader({ input = process.stdin, output = process.stdou
     waiting = false;
     palette?.clear();
     if(palette?.frame){
-      if(result.type==='line'&&currentPrompt==='❯ ')pushHistory(result.line);
+      if(result.type==='line'&&currentPrompt==='❯ '){
+        pushHistory(result.line)
+        if(palette.draft&&result.line.trim()&&!result.line.trim().startsWith('/')){composing=true;result.images=palette.takeImages?.()}
+      }
       buffer=new LineBuffer({history:history.slice()});
       if(resolve)resolve(result);return;
     }
@@ -855,6 +894,7 @@ export function createLineReader({ input = process.stdin, output = process.stdou
     }
     // Fresh buffer for the new line unless something was typed while idle (ignored anyway).
     buffer = new LineBuffer({ history: dialog?[]:history.slice() });
+    if(promptText==='❯ '&&draft.value){buffer.setValue(draft.value);draft=new LineBuffer()}
     currentPrompt = typeof promptText === 'string' ? promptText : '';
     waiting = true;
     renderLine();
@@ -890,6 +930,10 @@ export function createLineReader({ input = process.stdin, output = process.stdou
         return result.type==='line'?result.line:null;
       }finally{dialog=null;buffer=new LineBuffer();palette.clear()}
     },
+    beginMessage(){composing=true;paintDraft()},
+    endMessage(){composing=false;stopping=false;clearTimeout(escTimer);decoder?.reset()},
+    get stopping(){return stopping},
+    nextMessage(){return queued.shift()},
     cancelPrompt(){if(waiting&&currentPrompt!=='❯ ')finishLine({type:'cancel'})},
     repaint(){if(waiting)renderLine()},
     readLine(promptText = '') {
@@ -899,6 +943,7 @@ export function createLineReader({ input = process.stdin, output = process.stdou
     },
     setInterruptHandler(fn) {
       interruptHandler = typeof fn === 'function' ? fn : null;
+      if(stopping)interruptHandler?.();
       if (isTTY && interruptHandler && !dataAttached) attachTty();
     },
     close() {

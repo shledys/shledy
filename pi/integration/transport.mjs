@@ -17,7 +17,7 @@ export function isRetryableUnavailable(result) {
 
 // Pi connects only to the existing authenticated loopback bridge. Keys, budgets
 // and provider-specific wire encoding remain in the parent process.
-export function productTransport({provider,providerId,sessionId,routingId,source,model,effort,
+export function productTransport({images,provider,providerId,sessionId,routingId,source,model,effort,
   maxRequests,deadlineMs,signal,onAnswer,onFailure,onRecovered,onStep,receipts,budget,begun=false,
   retryTransient=false,retryDelaysMs=DEFAULT_RETRY_DELAYS_MS}) {
   const go=providerId===GO,compatible=!go&&providerId!=='chatgpt';
@@ -37,7 +37,11 @@ export function productTransport({provider,providerId,sessionId,routingId,source
         else input.push({...item,namespace:'local'});
       }else input.push(item);
     }
-    return {...req,model,input,effort,scope:{...req.scope,sessionId,windowId:'w1',branchId:'main'},
+    if(images?.length&&!compatible){
+      if(go)throw Error('Images unsupported')
+      input.push({type:'message',role:'user',content:images.map(i=>({type:'input_image',image_url:'data:'+i.mimeType+';base64,'+i.data}))})
+    }
+    return {...req,...(compatible&&images?.length?{images}:{}),model,input,effort,scope:{...req.scope,sessionId,windowId:'w1',branchId:'main'},
       stage15:true,stage16:true,stage15History:true,cachePolicy:'resolved',
       stage15Routing:'both',stage15RoutingId:routingId,estimateKind:'upper-estimate'};
   };
@@ -71,12 +75,16 @@ export function productTransport({provider,providerId,sessionId,routingId,source
       const report=e=>{try{onStep?.(e)}catch{}};
       let r;
       for(let attempt=1;;attempt++){
+        abort?.throwIfAborted();signal?.throwIfAborted();
         const ordinal=++attemptOrdinal;
         const reqAttempt=attempt===1?request:{...request,protocolEventId:randomUUID()};
         report({type:'request',ordinal:turnOrdinal,bytes:request.estimatedInputTokens,ms:Date.now()-started,attempt});
         const before=budget&&!go&&!compatible?budget.report(sessionId).physicalAttempts:null;
         const start=performance.now();
-        r=go?await provider.stream(reqAttempt,abort,e=>report({type:'delta',...e})):await provider.stream(reqAttempt,abort);
+        r=go?await provider.stream(reqAttempt,abort,e=>report({type:'delta',...e})):await provider.stream(reqAttempt,abort,e=>{
+          if(e.type==='response.output_text.delta')report({type:'delta',phase:'answer',text:e.delta,bytes:Buffer.byteLength(e.delta)})
+          if(e.type==='limits'||e.type==='dispatched')report(e)
+        });
         report({type:'receipt',ms:performance.now()-start,usage:r.usageInvalid?null:r.usage});
         if(before===null||budget.report(sessionId).physicalAttempts>before)
           receipts.push({ordinal,providerId,model:r.servedModel??model,status:r.status,usage:r.usageInvalid?null:r.usage??null});

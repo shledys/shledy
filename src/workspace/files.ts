@@ -76,12 +76,12 @@ async function writeSnapshotEntries(verifiedRoot:string,entries:readonly Snapsho
   }catch(err){if(errorCode(err)==='EEXIST')reject('STALE','Path was created before apply: '+e.path);throw err;}
  });
 }
-async function collectSnapshotEntries(source:string):Promise<{partial:boolean;entries:SnapshotEntry[]}>{
+async function collectSnapshotEntries(source:string,signal?:AbortSignal):Promise<{partial:boolean;entries:SnapshotEntry[]}>{
  const entries:SnapshotEntry[]=[];let total=0,partial=false;
  const listed=await listAllowedTextFiles(source,(p,b,m)=>{
   if(total+b.length>MAX_TREE_BYTES){partial=true;return;}
   total+=b.length;entries.push({path:p,bytes:b,mode:0o600|((m??0o600)&0o111)});
- });
+ },signal);
  return{partial:partial||listed.partial,entries};
 }
 export async function copyTree(source:string,target:string):Promise<{partial:boolean;paths:string[]}>{
@@ -97,7 +97,7 @@ function savedEntries(x:unknown):string[]|undefined{
  if(!Array.isArray(x)||!x.length||x.length>256||new Set(x).size!==x.length)reject('INVALID_TEST_ENTRY_SELECTION','Supply one or more unique, existing project-relative test entry files.');
  return x.map(p=>{validateRelative(p);if(!/\.(?:[cm]?js|[cm]?ts)$/i.test(p))reject('INVALID_TEST_ENTRY_SELECTION','Only supported Node test entry files are accepted.');return p as string;});
 }
-export async function createWorkspace(sourceRoot:string,stateDir:string,ownerTestEntries?:readonly string[],onInitialSnapshot?:(entries:readonly Readonly<SnapshotEntry>[],partial:boolean)=>void,select?:(source:string,paths:readonly string[])=>Promise<ReadonlySet<string>>,emptySnapshot=false):Promise<Workspace>{
+export async function createWorkspace(sourceRoot:string,stateDir:string,ownerTestEntries?:readonly string[],onInitialSnapshot?:(entries:readonly Readonly<SnapshotEntry>[],partial:boolean)=>void,select?:(source:string,paths:readonly string[])=>Promise<ReadonlySet<string>>,emptySnapshot=false,signal?:AbortSignal):Promise<Workspace>{
  const entries=savedEntries(ownerTestEntries);
  const source=await checkedRoot(sourceRoot);const state=await checkedFutureDirectory(stateDir);if(contained(source,state))reject('STATE_OVERLAP','Use a private state directory outside the input repository.');
  // Reject a symlink in any existing ancestor before mkdir: never create a directory in the source via an alias.
@@ -106,7 +106,8 @@ export async function createWorkspace(sourceRoot:string,stateDir:string,ownerTes
  const id=randomUUID(),dir=join(state,'workspaces',id);if(contained(dir,source))reject('STATE_OVERLAP','Scratch and source overlap.');
  await mkdir(state,{recursive:true,mode:0o700});await requirePrivate(state);const workspaces=join(state,'workspaces');await mkdir(workspaces,{recursive:true,mode:0o700});await requirePrivate(workspaces);await mkdir(dir,{mode:0o700});
  const root=join(dir,'tree'),base=join(dir,'base');for(const d of [root,base,join(dir,'plans'),join(dir,'ops')])await mkdir(d,{mode:0o700});
- const snapshot=emptySnapshot?{partial:true,entries:[] as SnapshotEntry[]}:await collectSnapshotEntries(source);
+ const snapshot=emptySnapshot?{partial:true,entries:[] as SnapshotEntry[]}:await collectSnapshotEntries(source,signal);
+ signal?.throwIfAborted();
  if(select){
   // The host can narrow the verified snapshot, never introduce paths or bytes.
   const keep=await select(source,snapshot.entries.map(e=>e.path));

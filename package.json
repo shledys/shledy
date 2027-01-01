@@ -1,6 +1,6 @@
 {
   "name": "shledy",
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0-alpha.4",
   "description": "Shledy — a local coding agent with project-aware editing",
   "type": "module",
   "license": "MIT",
@@ -36,7 +36,7 @@
   "private": true,
   "scripts": {
     "build": "tsc && powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/native.ps1",
-    "test": "node --test pi/intelligence-r04/engine.test.mjs && node scripts/workflow-smoke.mjs && node scripts/connect-smoke.mjs && node scripts/acp-smoke.mjs",
+    "test": "node --test pi/intelligence-r04/engine.test.mjs && node scripts/workflow-smoke.mjs && node scripts/connect-smoke.mjs && node scripts/acp-smoke.mjs && node scripts/queue-smoke.mjs",
     "start": "node scripts/shledy.mjs",
     "site": "node scripts/serve.mjs",
     "inventory": "node scripts/inventory.cjs"
