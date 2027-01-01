@@ -6,7 +6,9 @@ const base=new URL('../',import.meta.url)
 const types={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',ps1:'text/plain',zip:'application/zip'}
 createServer((req,res)=>{
  const url=new URL(req.url,'http://127.0.0.1')
- const path=url.pathname==='/'?'index.html':url.pathname.slice(1)
+ const old={'/index.html':'/','/docs.html':'/docs','/docs/':'/docs'}
+ if(old[url.pathname]){res.writeHead(308,{Location:old[url.pathname]+url.search}).end();return}
+ const path=url.pathname==='/'?'index.html':/^\/docs(?:\/[a-z0-9-]+){0,2}$/.test(url.pathname)?'docs.html':url.pathname.slice(1)
  const release=path==='install.ps1'||/^releases\/shledy-0\.1\.0-alpha\.5-win-x64\.(zip|tar\.xz)$/.test(path)
  if(!/^[a-zA-Z0-9.-]+\.(html|css|js|svg)$/.test(path)&&!release){res.writeHead(404).end();return}
  const file=fileURLToPath(new URL(release?'release/'+path.split('/').at(-1):'site/'+path,base))

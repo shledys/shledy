@@ -12,4 +12,4 @@ Run `shledy` in a trusted project, then type `/connect` to choose a model.
 
 <a href="https://shledy.com/#example"><img src="docs/session.svg" width="100%" alt="Scripted demo of a one-line cart subtotal fix in Shledy"></a>
 
-[Documentation](https://shledy.com/docs.html) · [Scripted demo](https://shledy.com/#example) · [Releases](https://github.com/shledys/shledy/releases) · [MIT](LICENSE)
+[Documentation](https://shledy.com/docs) · [Scripted demo](https://shledy.com/#example) · [Releases](https://github.com/shledys/shledy/releases) · [MIT](LICENSE)
