@@ -25,6 +25,10 @@ shledy
 
 Type `/connect` to choose a [provider](https://shledy.com/docs.html#providers), then `/model` to select a model. You can use a supported subscription, an API key or a local server. Remote providers receive selected project context and may charge for usage.
 
+<a href="https://shledy.com/#example"><img src="docs/session.svg" width="100%" alt="Watch Shledy fix a cart subtotal and show the one-line diff"></a>
+
+[Replay the session with playback controls](https://shledy.com/#example) · Condensed CLI output with scripted model responses.
+
 ## Try a small fix
 
 Start on a clean branch. For example, imagine a shopping cart that charges for only one item when you order two.

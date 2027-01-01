@@ -54,17 +54,69 @@ document.addEventListener('keydown',e=>{
 })
 if($('article')){docs();window.onhashchange=docs}else{
  install()
- const examples=['› Where is the cart subtotal calculated?\n\n  Read  src/cart.ts\n  Read  tests/cart.test.ts\n\nThe subtotal adds unit prices but ignores quantity.','› /plan Inspect the subtotal | Fix quantity | Add a test\n\n  [next]  Inspect the subtotal\n  [    ]  Fix quantity\n  [    ]  Add a test\n\n› /next','› /diff\n\n  src/cart.ts\n  − return sum + item.price\n  + return sum + item.price * item.quantity\n\n  tests/cart.test.ts   +1 case']
- let ix=0,timer
- function show(i,play){
- clearInterval(timer);ix=i
- document.querySelectorAll('#tabs button').forEach((el,n)=>el.setAttribute('aria-pressed',n===i))
- const t=examples[i],out=$('#screen')
- out.textContent=t
- if(play&&motion.matches){let n=0;timer=setInterval(()=>{out.textContent=t.slice(0,n+=3);if(n>=t.length)clearInterval(timer)},15)}
+ const panel=$('#example')
+ if(panel && $('#play')){
+  const frames=[[0,0,"> Fix subtotal in cart.js. Two $12 items should cost $24.","type"],
+   [17,1,"  └ Reading","dim"],
+   [26,1,"  └ Reading · Editing","dim"],
+   [35,2,"Subtotal now includes quantity."],
+   [40,4,"  cart.js","dim"],
+   [43,5,"  - return item.price;","dim"],
+   [48,6,"  + return item.price * item.quantity;"],
+   [54,8,"Applied +1 -1 · Tests unverified","dim"],
+   [66,0,"> /diff","type"],
+   [72,1,"1 file(s), +1/-1 (applied)"],
+   [75,3,"diff --git a/cart.js b/cart.js","dim"],
+   [76,4,"--- a/cart.js","dim"],
+   [77,5,"+++ b/cart.js","dim"],
+   [78,6,"@@ -1,3 +1,3 @@","dim"],
+   [79,7," export function subtotal(item) {"],
+   [81,8,"-  return item.price;","dim"],
+   [83,9,"+  return item.price * item.quantity;"],
+   [84,10," }"]]
+  const screen=$('#screen'),play=$('#play'),tabs=[...panel.querySelectorAll('#tabs button')]
+  const duration=13000
+  let position=motion.matches?0:duration,paused=!motion.matches,inView=false,clock=0
+  function render(){
+   const pct=position/duration*100
+   const phase=pct<26?0:pct<66?1:2
+   tabs.forEach((button,i)=>button.setAttribute('aria-pressed',String(phase===i)))
+   const rows=[]
+   for(const [time,line,text,style] of frames){
+    if(time>pct||(time<66&&phase===2))continue
+    const span=document.createElement('span')
+    if(style==='dim')span.className='dim'
+    span.textContent=style==='type'?text.slice(0,Math.ceil(text.length*(pct-time)/(time?5:16))):text
+    rows[line]=span
+   }
+   screen.replaceChildren()
+   for(const row of rows)screen.append(row||'', '\n')
+   panel.querySelector('progress').value=position
+   play.textContent=position>=duration?'↻ Replay':paused?'▶ Play':'Ⅱ Pause'
+  }
+  function sync(){
+   clearInterval(clock)
+   render()
+   if(paused||!inView||document.hidden)return
+   let last=performance.now()
+   clock=setInterval(()=>{
+    const now=performance.now()
+    position=Math.min(duration,position+now-last)
+    last=now
+    if(position===duration){paused=true;clearInterval(clock)}
+    render()
+   },65)
+  }
+  play.onclick=()=>{if(position===duration)position=0;paused=!paused;sync()}
+  $('#replay').onclick=()=>{position=0;paused=false;sync()}
+  tabs.forEach((button,i)=>button.onclick=()=>{position=[22,59,90][i]*130;paused=true;sync()})
+  document.addEventListener('visibilitychange',sync)
+  motion.addEventListener('change',()=>{if(!motion.matches){paused=true;position=duration;sync()}})
+  if('IntersectionObserver' in window){
+   new IntersectionObserver(([entry])=>{inView=entry.intersectionRatio>=.25;sync()},{threshold:.25}).observe(panel)
+  }else inView=true
+  sync()
  }
- document.querySelectorAll('#tabs button').forEach((b,i)=>b.onclick=()=>show(i,true))
- $('#replay').onclick=()=>show(ix,true);show(0)
  const canvas=$('canvas'),c=canvas.getContext('2d')
  const path=new Path2D('M29 0H155V30H182V64H126V38H58V79H125V103H153V126H182V176H153V212H26V180H0V145H54V173H122V118H29V85H0V30H29Z M189 176H223V212H189Z')
  function draw(t,depth=1){
