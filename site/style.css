@@ -125,3 +125,4 @@ article h1{font-size:40px}
 nav button:hover{border-color:#777;color:white}
 .row:target{background:var(--panel)}
 ::selection{color:#000;background:#fff}
+@media(max-width:360px){nav{gap:10px;font-size:13px}.brand{gap:6px;font-size:21px}}
