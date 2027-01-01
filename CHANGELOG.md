@@ -1,5 +1,9 @@
 # Shledy 0.1 Alpha
 
+## v0.1.0-alpha.6
+
+The built-in agent adapts its strategy to the task, groups file operations and detects repeated results. Use `/quality` to review evidence for individual requirements and supported isolated checks. Terminal replies render common Markdown formatting.
+
 ## v0.1.0-alpha.5
 
 Provider quotas and balances in the footer and /usage. Timings moved to /tokens. Home directory launches use a separate workspace. Includes the local Alpha 4 changes below.
