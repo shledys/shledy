@@ -9,5 +9,8 @@ foreach($dll in 'mscorlib.dll','System.dll','System.Core.dll','System.Web.Extens
 foreach($file in 'Win32.cs','Files.cs','Lease.cs','Broker.cs'){$flags+=Join-Path $src $file}
 & (Join-Path $fx 'csc.exe') @flags
 if($LASTEXITCODE){throw 'Arena helper compilation failed'}
-$digest=(Get-FileHash -LiteralPath $exe).Hash.ToLowerInvariant()
+$sha=[System.Security.Cryptography.SHA256]::Create()
+try {
+ $digest=[BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($exe))).Replace('-','').ToLowerInvariant()
+} finally { $sha.Dispose() }
 "export default `"$digest`";" | Set-Content "$PSScriptRoot\..\dist\broker-pin.mjs" -Encoding ascii
