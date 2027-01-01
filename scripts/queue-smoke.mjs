@@ -7,23 +7,34 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 const root=resolve(process.argv[2]??'.')
 const load=file=>import(pathToFileURL(join(root,file)))
-const {footerUsage,quotaMonitor}=await load('product/terminal/src/footer.mjs')
+const {footerUsage,quotaMonitor,balanceText,quotaRows}=await load('product/terminal/src/footer.mjs')
+const {windowsOf}=await load('product/terminal/src/codex-quota.mjs')
+const now=Date.now()
+const w={windowDurationMins:300,usedPercent:73,resetsAt:Math.floor(now/1000)+300}
+const sample={authProfile:'a',quotaData:{key:'chatgpt:a',at:now,data:windowsOf({primary:w})}}
+assert.match(footerUsage(sample,'chatgpt'),/Codex · 5h 27% left/)
+assert.match(quotaRows(sample,'chatgpt').join(' '),/27% left.*Resets/)
+assert.equal(windowsOf({primary:{...w,resetsAt:1}}),null)
+assert.equal(windowsOf({primary:{...w,usedPercent:101}}),null)
+assert.equal(balanceText('deepseek',{balance_infos:[{currency:'USD',total_balance:'19.77'}]}),'Balance · 19.77 USD')
+assert.equal(balanceText('openrouter',{data:{limit_remaining:null}}),undefined)
+assert.equal(balanceText('openrouter',{data:{limit_remaining:0}}),'Key limit · $0.0000 left')
 const {screen}=await load('product/terminal/src/screen.mjs')
 for(const columns of [80,120,180]){
  let frame=''
  const data=Object.fromEntries(['rolling','weekly','monthly'].map((k,i)=>[k,{status:'ok',percent:[0,98,63][i]}]))
  const view=screen({workspace:root,output:{columns,rows:24,write:t=>frame+=t},env:{SHLEDY_NO_ANIMATION:'1'},
    getSelection:()=>({provider:'opencode-go',model:'deepseek-v4.1-flash',effort:'max'}),getMode:()=>'build',
-   goQuota:{at:Date.now(),data},meters:new Map([['opencode-go',new Map([['s',{total:2518,physicalPosts:1,input:2000,cached:0}]])]])})
+   quotaData:{key:'opencode-go',at:Date.now(),data},meters:new Map([['opencode-go',new Map([['s',{total:2518,physicalPosts:1,input:2000,cached:0}]])]])})
  view.repaint()
- assert.match(frame,/5h 100%.*2%.*37% left.*2,518.*cache 0%/)
+ assert.match(frame,/5h 100%.*2%.*37% left/)
  view.close()
 }
 {
  let id='opencode-go',calls=0
  const sh={getSelection:()=>({provider:id}),authProfile:'a',meters:new Map(),restrictions:{network:'ask'}}
  const data={rolling:{percent:12,status:'ok'},weekly:{percent:98,status:'rate-limited'},monthly:{percent:101,status:'ok'}}
- const observer=quotaMonitor(sh,()=>{},async(_,__,opts)=>{calls++;opts.onUsage(data)},async()=>'.')
+ const observer=quotaMonitor(sh,()=>{},async(_,__,opts)=>{calls++;opts.onUsage(data)},async()=>'.',async()=>data)
  try{
    observer.refresh()
    await wait(5)
@@ -36,20 +47,19 @@ for(const columns of [80,120,180]){
    assert.equal(calls,1)
    id='chatgpt'
    observer.refresh()
-   assert.equal(footerUsage(sh,id),'')
-   sh.meters.set('chatgpt:a',new Map([['x',{total:100,input:80,cached:50,physicalPosts:1}],['y',{total:200,input:120,cached:100,physicalPosts:2}]]))
-   assert.match(footerUsage(sh,id),/3 req · 300 tokens · cache 75%/)
+   await observer.refresh()
+   assert.equal(footerUsage(sh,id),'Codex · 5h 88% · week 2% left')
    sh.authProfile='b'
-   assert.equal(footerUsage(sh,id),'')
-   assert.equal(footerUsage(sh,'anthropic'),'')
-   console.log('PASS active provider, profile switch, weighted cache, quota and network restrictions')
+   assert.equal(footerUsage(sh,id),'Quota unavailable')
+   assert.equal(footerUsage(sh,'anthropic'),'Quota unavailable')
+   console.log('PASS provider quota, profile switch, network restrictions')
  }finally{observer.close()}
 }
 const {main}=await load('product/terminal/src/cli.mjs')
 const {SiwcProvider}=await load('dist/src/provider/index.js')
 const {Compatible}=await load('pi/integration/compatible.mjs')
 const {picture}=await load('product/terminal/src/images.mjs')
-const {subscription}=await load('product/terminal/src/limits.mjs')
+
 const dir=mkdtempSync(join(tmpdir(),'shledy-queue-'))
 const home=process.argv.includes('--home')
 const cwd=join(dir,'cart')
@@ -106,8 +116,8 @@ try{
  assert.ok(wire.slice(1).every(s=>!s.includes(img.data)))
  assert.deepEqual(wire.map(s=>JSON.parse(s).filter(m=>typeof m.content==='string').at(-1).content),['дарова','hi','thanks','hello'])
  assert.ok(text.includes('leftover'))
- await step('\x15/usage\r',/requests remaining 125/)
- assert.match(text,/first text \d+ ms/)
+ await step('\x15/usage\r',/Codex quota unavailable/)
+ assert.doesNotMatch(text,/Terminal 1 req|first text|Requests .*input/)
  input.write('/exit\r')
  assert.equal(await done,0)
  console.log('PASS streaming before completion, Esc, FIFO x3, draft, image routing, rate limits')

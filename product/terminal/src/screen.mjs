@@ -103,10 +103,10 @@ export function screen(sh){
      at(height-4,white+' '+prompt+(!confirm&&sh.images?.length?'['+sh.images.length+' image] ':'')+(shown?safe(shown):confirm?'':dim+fit(hint,w-4)))
      at(height-3,rule)
      let stats=footerUsage(sh,s.provider)||'v'+VERSION
-     if(visibleWidth(stats)>w)stats=stats.replace('Terminal ','').replace('week ','7d ').replace('month ','mo ').replace(' tokens',' tok')
-     if(visibleWidth(stats)>w)stats=stats.replaceAll(' · ',' ').replace(/\d[\d,]* req /,'')
+     if(visibleWidth(stats)>w)stats=stats.replace('week ','7d ').replace('month ','mo ')
+     if(visibleWidth(stats)>w)stats=stats.replaceAll(' · ',' ')
      const model=!sh.forced&&!sh.offlinePath&&!sh.currentSessionId&&s.provider==='chatgpt'?'Choose a provider · /connect':s.provider+' / '+s.model+(s.effort==='none'?'':' · '+s.effort)
-     const telemetry=meter?.stats()
+     const telemetry=busy&&meter?.stats()
      const enough=visibleWidth(model)+visibleWidth(stats)+2<=w
      const live=telemetry&&visibleWidth(model)+visibleWidth(telemetry)+2<=w
      if(enough){

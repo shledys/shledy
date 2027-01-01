@@ -11,26 +11,8 @@ export function meters(usage,now=Date.now()){
    return prefix+(100-p+'% left').padEnd(10)+'  '+p+'% used'+(meter.status==='rate-limited'?'  Limited':'')+'  '+(time?'Resets '+time+wait:'Reset unavailable')
  })
 }
-export async function subscription(provider,source,{offline=false,request=fetch,credential,rows,snapshot,onUsage,signal}={}){
- if(provider!=='opencode-go'){
-  const all=Array.from(rows?.values()??[])
-  const sum=k=>all.length&&all.every(x=>Number.isSafeInteger(x[k]))?all.reduce((n,x)=>n+x[k],0).toLocaleString('en-US'):'—'
-  const lines=[(provider==='chatgpt'?'ChatGPT':provider)+' · this terminal · '+all.length+' sessions']
-  if(all.length)lines.push('Requests '+sum('physicalPosts')+' · input '+sum('input')+' · cached '+sum('cached')+' · output '+sum('output')+' · total '+sum('total'))
-  if(provider==='chatgpt'){
-   if(snapshot&&Object.keys(snapshot.fields).length){
-    lines.push('Rate limits at '+new Date(snapshot.at).toLocaleTimeString()+' · separate from plan usage')
-    for(const k of ['requests','tokens']){
-     const left=snapshot.fields['x-ratelimit-remaining-'+k]
-     const reset=snapshot.fields['x-ratelimit-reset-'+k]
-     if(left||reset)lines.push(k+' remaining '+(left??'—')+' · reset interval '+(reset??'—'))
-    }
-    if(snapshot.fields['retry-after'])lines.push('Retry after '+snapshot.fields['retry-after']+'s')
-   }
-   lines.push('Plan remaining and reset not reported by ChatGPT · https://chatgpt.com/settings/usage')
-  }else lines.push('Provider balance unavailable.')
-  return lines
- }
+export async function subscription(provider,source,{offline=false,request=fetch,credential,onUsage,signal}={}){
+ if(provider!=='opencode-go')return ['Quota unavailable']
  if(offline)return ['OpenCode Go   Offline. Live limits unavailable.']
  try{
    const key=await (credential??(await import('../../../pi/opencode-go.mjs')).goCredential)(source)

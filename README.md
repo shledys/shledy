@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://shledy.com/docs.html">Documentation</a> ·
   <a href="https://shledy.com/docs.html#commands">Commands</a> ·
-  <a href="https://github.com/shledys/shledy/releases/tag/v0.1.0-alpha.3">Download Alpha 3</a> ·
+  <a href="https://github.com/shledys/shledy/releases/tag/v0.1.0-alpha.5">Download Alpha 5</a> ·
   <a href="docs/BUILD.md">Build from source</a>
 </p>
 
@@ -41,7 +41,7 @@ Type a follow-up and press Enter to queue it. Esc cancels the running turn and s
 
 Use `/attach "path"` or `/attach` for the Windows clipboard, then send a message. Use `/detach` to clear attachments. Vision support depends on the provider and model. PNG, JPEG and WebP are supported up to four images and 5 MiB combined.
 
-`/usage` shows reported usage and available timing data. The footer totals requests and tokens for the selected provider in this terminal. OpenCode Go also shows the remaining percentages for each reported plan window, refreshed in the background when network access is allowed. ChatGPT plan balances may only be visible in your account settings.
+The footer and `/usage` show provider limits when available. `/tokens` shows usage and timing. With network access, Shledy checks the active connection in the background about once a minute. OpenCode Go reports plan windows, DeepSeek API reports balance, and OpenRouter reports the key limit when set. For ChatGPT, Shledy can start the Microsoft Store Codex app-server locally and compare the signed-in email before requesting Codex limits. The Codex windows may differ from the Shledy allowance or workspace. Other APIs may report request rate limits. Missing data is marked unavailable.
 
 ## Try a small fix
 

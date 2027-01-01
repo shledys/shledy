@@ -33,7 +33,7 @@ export class Compatible{
     if(Buffer.byteLength(body)>460000+(req.images??[]).reduce((n,i)=>n+i.data.length,0))throw Error('CONTEXT_LIMIT');
     return {body,headers:{}};
   }
-  async stream(req,signal){
+  async stream(req,signal,notify){
     const {body}=this.prepare(req);
     signal.throwIfAborted();
     const headers={'content-type':'application/json'};
@@ -42,6 +42,8 @@ export class Compatible{
     else if(this.#key)headers.authorization='Bearer '+this.#key;
     try{
       const response=await this.#http(this.#url,{signal,method:'POST',headers,body,redirect:'error'});
+      const left=response.headers?.get?.('x-ratelimit-remaining-requests')??response.headers?.get?.('anthropic-ratelimit-requests-remaining')
+      notify?.({type:'limits',fields:/^\d{1,16}$/.test(left)?{'x-ratelimit-remaining-requests':left}:{}})
       if(!response.ok){await response.body?.cancel();return {status:'failed',code:'HTTP_'+response.status};}
       const data=normalize(this.#type,await boundedJson(response),this.#model,this.#memo);
       if(typeof data.model!=='string'||!/^[\w./:-]{1,160}$/.test(data.model))throw Error('INVALID_RESPONSE');

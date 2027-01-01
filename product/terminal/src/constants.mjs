@@ -1,5 +1,5 @@
 // Shared constants for the Shledy terminal.
-export const VERSION = '0.1.0-alpha.4';
+export const VERSION = '0.1.0-alpha.5';
 export const PRODUCT = 'shledy';
 export const EFFORTS = Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'minimal', 'none']);
 export const MODES = Object.freeze(['plan', 'review', 'build']);

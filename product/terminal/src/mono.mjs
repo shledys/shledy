@@ -1,8 +1,7 @@
-import {quotaMonitor,meterKey} from './footer.mjs'
+import {quotaMonitor,meterKey,quotaRows} from './footer.mjs'
 import {attach} from './images.mjs'
 import {google} from './antigravity.mjs'
 import {workflow,workflowCommands,turnContext} from './workflow.mjs'
-import {subscription} from './limits.mjs'
 import {authorize} from './grants.mjs'
 import {smallTalk} from '../../../pi/integration/conversation.mjs'
 import {investigation} from '../../../pi/integration/diagnose.mjs'
@@ -72,6 +71,8 @@ async function report(sh,cmd,id){
  const rec=await sh.readReconciledRecord(id)
  if(cmd==='tokens'){
    const u=rec.usage??{}
+   const clock=sh.timings.get(id)
+   if(clock?.ready!=null)msg(sh,['Preparation '+clock.ready+' ms',clock.sent!=null&&'dispatch '+clock.sent+' ms',clock.text!=null&&'first text '+clock.text+' ms'].filter(Boolean).join(' · ')+' from turn start')
    return msg(sh,'POST '+(u.physicalPosts??'?')+' · input '+(u.input??'?')+' · cached '+(u.cached??'?')+' · new '+(u.uncached??'?')+' · output '+(u.output??'?')+' · reasoning '+(u.reasoning??'?')+' · total '+(u.total??'?')+' · cache '+(u.cachePercent??'?')+'%')
  }
  const s=await sh.getAdapter().savedSession(id)
@@ -182,13 +183,11 @@ export async function execute(sh,line){
    const provider=args[0]??cur.provider
    if(args.length>1||!providers.some(p=>p.id===provider))return msg(sh,'/usage [provider]')
    const offline=!!sh.offlinePath||sh.restrictions?.network==='off'
-   const source=provider==='opencode-go'&&!offline?await (await accessFor(sh)).check():null
-   if(provider==='opencode-go'&&!offline&&sh.restrictions?.network==='ask'&&!await authorize(sh,'network','opencode.ai'))return msg(sh,'Network denied')
-   const rows=sh.meters.get(meterKey(sh,provider))
-   const clock=sh.timings.get(meterKey(sh,provider))
-   const snapshot=sh.limitSnapshot?.profile===sh.authProfile?sh.limitSnapshot:null
-   for(const row of await subscription(provider,source,{offline,rows,snapshot,onUsage:data=>sh.quota?.manual(data)}))msg(sh,row)
-   if(clock?.ready!=null)msg(sh,['Last turn · preparation '+clock.ready+' ms',clock.sent!=null&&'dispatch '+clock.sent+' ms',clock.text!=null&&'first text '+clock.text+' ms'].filter(Boolean).join(' · ')+' from turn start')
+   if(offline)return msg(sh,'Offline · quota unavailable')
+   if(provider!==cur.provider)return msg(sh,'Select '+provider+' in /connect to check its quota.')
+   if(sh.restrictions?.network==='ask'&&!await authorize(sh,'network',provider+' usage'))return msg(sh,'Network denied')
+   await sh.quota.refresh(false,true)
+   for(const row of quotaRows(sh,provider))msg(sh,row)
    return
  }
  if(['apply','undo','resume','diff','status','tokens','quality','why','context'].includes(cmd)){
@@ -219,7 +218,6 @@ export async function interactive(sh){
  const ui=palette(sh,view)
  sh.images=[]
 
- sh.meters=new Map()
  sh.timings=new Map()
  ui.attachment=line=>{if(line==='/detach'){sh.images=[];view.warn('Images cleared')}else view.warn(attach(sh,line.slice(7)))}
 
@@ -239,7 +237,7 @@ export async function interactive(sh){
      if(e.type==='dispatched')c.sent??=ms
      if(e.type==='delta'&&e.phase==='answer'&&e.text)c.text??=ms
    }
-   if(e.type==='limits'){sh.limitSnapshot={profile:sh.authProfile,at:Date.now(),fields:e.fields};return}
+   if(e.type==='limits'){sh.limitSnapshot={key:meterKey(sh,sh.getSelection().provider),at:Date.now(),fields:e.fields};return}
    view.step(e)
  }
  sh.emitResult=async result=>{
@@ -247,10 +245,8 @@ export async function interactive(sh){
    try{if(!sh.reader.stopping)await applyCompleted(sh,result)}catch(e){refused=true;if(e.message==='ROLLBACK_CONFLICT')view.append('Rollback conflict. Check all folders manually.')}finally{sh.permissions=null;sh.turnMode=null}
    const d=result.data
    if(d?.usage&&d.provider){
-     const key=meterKey(sh,d.provider)
+     const key=d.sessionId
      if(sh.turnClock)sh.timings.set(key,sh.turnClock)
-     const rows=sh.meters.get(key)??new Map()
-     rows.set(d.sessionId,d.usage);sh.meters.set(key,rows)
    }
    if(d?.sessionId&&Object.hasOwn(d,'answer')){
      if(sh.drafting&&d.complete)sh.outlineText=d.answer??''

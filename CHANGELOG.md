@@ -1,6 +1,10 @@
 # Shledy 0.1 Alpha
 
-## v0.1.0-alpha.4
+## v0.1.0-alpha.5
+
+Provider quotas and balances in the footer and /usage. Timings moved to /tokens. Home directory launches use a separate workspace. Includes the local Alpha 4 changes below.
+
+## v0.1.0-alpha.4 (local)
 
 Queue follow-ups, cancel with Esc and attach images. ChatGPT streams text as it arrives. Faster workspace scans and session usage diagnostics.
 
