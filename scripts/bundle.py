@@ -1,6 +1,7 @@
 """Build locally after a clean install and native build. No network access."""
 import os, hashlib, json, shutil, zipfile, stat
 from pathlib import Path
+from compact import compact
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
 lock=json.loads(Path('package-lock.json').read_text())['packages']
@@ -47,6 +48,7 @@ with zipfile.ZipFile(archive,'w') as z:
   entry(z,name,f.read_bytes())
  entry(z,'runtime.json',json.dumps(runtime,indent=2))
 digest=hashlib.sha256(archive.read_bytes()).hexdigest()
-(out/'SHA256SUMS.txt').write_text(digest+'  '+archive.name+'\n')
-(out/'install.ps1').write_text(Path('scripts/install.ps1.in').read_text().replace('@HASH@',digest),encoding='ascii')
+xz,xz_digest=compact(archive)
+(out/'SHA256SUMS.txt').write_text(f'{digest}  {archive.name}\n{xz_digest}  {xz.name}\n')
+(out/'install.ps1').write_text(Path('scripts/install.ps1.in').read_text().replace('@HASH@',digest).replace('@XZ_HASH@',xz_digest),encoding='ascii')
 print(len(runtime),len(files),archive.stat().st_size,digest)

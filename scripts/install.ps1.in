@@ -2,12 +2,22 @@
  $ErrorActionPreference='Stop'
  if([Environment]::OSVersion.Platform -ne 'Win32NT' -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64'){throw 'Use Windows x64 PowerShell.'}
  $version='0.1.0-alpha.1'
- $expected='@HASH@'
- $url='https://shledy.com/releases/shledy-0.1.0-alpha.1-win-x64.zip'
+ $zipHash='@HASH@'
+ $expected=$zipHash
+ $url='https://shledy.com/releases/shledy-0.1.0-alpha.1-win-x64'
+ $tar="$env:SystemRoot\System32\tar.exe"
+ $curl="$env:SystemRoot\System32\curl.exe"
+ $ext='.zip'
+ if((& $tar --version) -match 'liblzma'){
+  $ext='.tar.xz'
+  $expected='@XZ_HASH@'
+ }
+ $url+=$ext
  $root=Join-Path $env:LOCALAPPDATA 'Programs\ShledyAlpha'
- $dest=Join-Path $root "$version-$($expected.Substring(0,12))"
+ # Both formats contain the same files. Keep the original installation ID.
+ $dest=Join-Path $root "$version-$($zipHash.Substring(0,12))"
  $bin=Join-Path $root 'bin'
- $archive=Join-Path $env:TEMP ("shledy-"+[guid]::NewGuid()+'.zip')
+ $archive=Join-Path $env:TEMP ("shledy-"+[guid]::NewGuid()+$ext)
  $work=Join-Path $root ('stage-'+[guid]::NewGuid())
  foreach($path in @($root,$bin,$dest)){
   if((Test-Path -LiteralPath $path) -and ((Get-Item -LiteralPath $path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Unexpected install link.'}
@@ -19,9 +29,16 @@
    [void][IO.Directory]::CreateDirectory($work)
    Write-Host "Downloading Shledy $version for Windows x64..."
    $ProgressPreference='SilentlyContinue'
-   Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $archive -MaximumRedirection 0
+   if(Test-Path -LiteralPath $curl -PathType Leaf){
+    & $curl -q --fail --progress-bar --output $archive $url
+    if($LASTEXITCODE){throw "Download failed (curl $LASTEXITCODE)."}
+   }else{
+    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $archive -MaximumRedirection 0
+   }
+   Write-Host 'Verifying SHA-256...'
    if((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected){throw 'SHA-256 mismatch. Installation stopped.'}
-   & "$env:SystemRoot\System32\tar.exe" -xf $archive -C $work
+   Write-Host 'Extracting Shledy...'
+   & $tar -xf $archive -C $work
    if($LASTEXITCODE){throw 'Extraction failed.'}
    [IO.Directory]::Move($work,$dest)
   }
@@ -31,6 +48,8 @@
   $leaf=Split-Path $dest -Leaf
   $cmd='@echo off'+"`r`n"+'"%~dp0..\'+$leaf+'\node.exe" "%~dp0..\'+$leaf+'\scripts\shledy.mjs" %*'
   [IO.File]::WriteAllText($launcher,$cmd,[Text.Encoding]::ASCII)
+  Write-Host "$v installed. Launcher: $launcher"
+  Write-Host 'Updating PATH for new terminals...'
   $old=[Environment]::GetEnvironmentVariable('Path','User')
   if(($old -split ';') -notcontains $bin){[Environment]::SetEnvironmentVariable('Path',("$bin;$old").TrimEnd(';'),'User')}
   $env:PATH=(@($bin)+@($env:PATH -split ';' | Where-Object {$_ -and $_ -ne $bin})) -join ';'

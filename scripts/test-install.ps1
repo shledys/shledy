@@ -1,3 +1,4 @@
+param([switch]$ForceZip)
 $ErrorActionPreference='Stop'
 $root=Join-Path $env:TEMP ("alpha-"+[guid]::NewGuid().ToString('N'))
 $log=Join-Path $root 'url'
@@ -13,12 +14,17 @@ try{
  $s=Invoke-RestMethod "$url/install.ps1" -UseBasicParsing
  $s=$s.Replace('https://shledy.com',$url) -replace '(?m)^.*SetEnvironmentVariable.*$',''
  if($s.Contains('SetEnvironmentVariable')){throw 'Refusing PATH write'}
+ if($ForceZip){$s=$s.Replace("'liblzma'","'never-match-libxz'")}
  $env:LOCALAPPDATA=$root
  $env:PATH="$env:WINDIR\system32;$env:WINDIR"
  $bad=$s -replace "[a-f0-9]{64}",('0'*64)
  try{Invoke-Expression $bad;throw 'Corrupt digest accepted'}catch{if($_.Exception.Message -notlike '*SHA-256 mismatch*'){throw}}
+ $watch=[Diagnostics.Stopwatch]::StartNew()
  Invoke-Expression $s
+ Write-Output "Clean install: $($watch.ElapsedMilliseconds) ms"
+ $watch.Restart()
  Invoke-Expression $s
+ Write-Output "Repeat: $($watch.ElapsedMilliseconds) ms"
  $cmd=Join-Path $root 'Programs\ShledyAlpha\bin\shledy.cmd'
  & $cmd --version
  if($LASTEXITCODE){throw 'launcher'}

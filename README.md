@@ -11,7 +11,7 @@
 
 ## Quick start
 
-Open **PowerShell on Windows x64** and run the [installer](https://shledy.com/install.ps1). It verifies the [archive checksum](https://github.com/shledys/shledy/releases/tag/v0.1.0-alpha.1) and installs a bundled runtime for your user account. No administrator rights, Node.js or npm required.
+Open **PowerShell on Windows x64** and run the [installer](https://shledy.com/install.ps1). It downloads a 44 MB archive (65 MB ZIP on older systems), verifies the [SHA-256 checksum](https://shledy.com/releases/SHA256SUMS.txt) and installs the bundled runtime for your user account. No administrator rights, Node.js or npm required.
 
 ```powershell
 irm https://shledy.com/install.ps1 | iex

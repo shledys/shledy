@@ -15,6 +15,8 @@ Build tools are only required for contributors. Cargo uses locked dependencies. 
 
 The tests run a local loopback provider. No external credentials are needed. To work offline populate the npm and Cargo caches first and set npm_config_offline and CARGO_NET_OFFLINE to true. The site preview runs with `node scripts/serve.mjs` on loopback.
 
-The generated release directory holds a ZIP, SHA256SUMS.txt and install.ps1. The installer embeds the ZIP digest. Publish neither file from a development checkout. The production host must serve install.ps1 as plain text and the archive under /releases/. For an offline rehearsal, run scripts/test-install.ps1 after building. It substitutes a loopback URL in a temporary copy and avoids permanent PATH changes.
+The release directory contains a ZIP and a smaller tar.xz made from the same files. Both SHA-256 digests are in SHA256SUMS.txt and install.ps1. Windows tar builds with liblzma use tar.xz. Other builds use ZIP. Both formats share an installation directory keyed by the ZIP digest.
+
+Publish only reviewed release builds. Serve install.ps1 as plain text and both archives under /releases/. Run scripts/test-install.ps1 after building and repeat with -ForceZip to exercise the compatibility path. These tests use loopback and leave the user PATH unchanged.
 
 Run `npm.cmd audit` and `npm.cmd run inventory` to check dependencies. Inventory downloads public package archives and checks their integrity without running lifecycle scripts. Review new third-party code, native notices and the source diff before releasing.
