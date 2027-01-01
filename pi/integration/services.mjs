@@ -1,3 +1,4 @@
+import {verificationFor,unifiedTools} from './core6.mjs'
 import {advisers,triage,reviewSelection,spending,compactReads,trimDiscovery,evidenceLog} from './team027.mjs';
 import {taskBoard,evidence,reviewPacket,reviewResult,autoAction} from './team026.mjs';
 import {randomUUID} from 'node:crypto';
@@ -32,6 +33,7 @@ export async function services({options,project,scope,mode,prompt,control,worksp
         return JSON.stringify(verification);
       });
     }
+    const unified=!!product.controller&&unifiedTools(tools,handlers,mode)
     async function delegate(role,context,instruction){
       const content=JSON.stringify({board,context});
       team.inputBytes+=Buffer.byteLength(content);
@@ -89,7 +91,7 @@ export async function services({options,project,scope,mode,prompt,control,worksp
       if(team.advice.length||board.prior.length)ext.extras.unshift(['Untrusted team hypotheses. Check each against the current source and permitted diagnostics.',team.advice,board.prior]);
     }
     return {
-      ...ext,team,
+      ...ext,team,unified,
       assess(answer){
         if(!team)return;
         team.cost=spending(receipts.slice(start));
@@ -123,18 +125,20 @@ export async function services({options,project,scope,mode,prompt,control,worksp
         if(verification&&verification.revision!==revision(entries))verification=undefined;
         const viaTerminal=!!options.permissions&&!writablePaths&&handlers.has('terminal')&&!['off','ask'].includes(options.permissions.terminal);
         const allowed=viaTerminal&&options.allowRun===undefined?['test','check']:available;
-        const suggested=team&&verification?.status!=='failed'?autoAction(allowed,entries,changes):undefined;
+        const suggested=verification?.status==='failed'||audit?.issue?undefined:
+          unified?verificationFor(options.originalTask??prompt,product.controller.metrics.strategy,allowed,entries,changes):
+          team?autoAction(allowed,entries,changes):undefined;
         const auto=options.verify??(!verification||suggested==='test'?suggested:undefined);
         if(auto&&!allowed.includes(auto))throw Error('PERMISSION_REQUIRED');
         if(auto&&verification?.action!==auto){
           try{
-            if(viaTerminal&&team)await handlers.get('terminal')({action:auto},work,control);
+            if(viaTerminal&&(team||unified))await handlers.get('terminal')({action:auto},work,control);
             else verification=await runIsolated(entries,auto,[],control);
           }
           catch(e){
             if(options.verify||control.aborted)throw e;
             verification=undefined;
-            team.check='unavailable';
+            if(team)team.check='unavailable';
           }
         }
         if(team){

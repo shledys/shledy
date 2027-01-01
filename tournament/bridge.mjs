@@ -186,6 +186,7 @@ export function createGateway({maxRequests=9,timeoutMs=180000,http,auth,onAttemp
           }else if(input.permissions!=='no-tools'&&!request.tools.length&&data.tools?.length)throw Error('missing file tools');
           const host=product?.tools;
           if(host){
+            if(host.unified)request.tools=[];
             request.tools.push(...host.definitions);
             if(host.notes)request.input.push({type:'message',role:'user',content:host.notes});
           }
@@ -197,7 +198,7 @@ export function createGateway({maxRequests=9,timeoutMs=180000,http,auth,onAttemp
           const submission=product?.submission;
           submission?.offer(request);
           for(;;){
-          product?.progress?.frame(request.input);
+          try{product?.progress?.frame(request.input)}catch(err){if(err.message==='NO_PROGRESS'&&product.controller)product.controller.metrics.stopped=true;throw err}
           product?.pace?.guide(request.input);
           check(calls.length<maxRequests&&Date.now()<deadlineMs,'limit');
           const outbound=host?.reduce?{...request,input:host.reduce(request.input)}:request;
@@ -241,6 +242,7 @@ export function createGateway({maxRequests=9,timeoutMs=180000,http,auth,onAttemp
             check(!toolCalls.has(item.call_id),'duplicate tool');
             toolCalls.add(item.call_id);
             if(submission&&item.name==='submit_patch'&&denied)continue;
+            if(host?.unified&&!host.has(item.name)){denied='unknown tool';continue;}
             if(host?.has(item.name)){
               if(actions.some(a=>!host.has(a.name)))denied='mixed Pi and host operations';
               continue;
@@ -264,7 +266,7 @@ export function createGateway({maxRequests=9,timeoutMs=180000,http,auth,onAttemp
             row=undefined;
             continue;
           }
-          if(actions.some(a=>a.name==='edit'||a.name==='project'&&JSON.parse(a.arguments).changes)){
+          if(actions.some(a=>a.name==='edit'||a.name==='write'||a.name==='project'&&JSON.parse(a.arguments).changes)){
             submission?.invalidate();
             if(submission)request.tools=request.tools.filter(t=>t.name!=='submit_patch');
           }

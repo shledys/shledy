@@ -7,7 +7,7 @@ os.chdir(root)
 lock=json.loads(Path('package-lock.json').read_text())['packages']
 out=Path('release')
 out.mkdir(exist_ok=True)
-archive=out/'shledy-0.1.0-alpha.5-win-x64.zip'
+archive=out/'shledy-0.1.0-alpha.6-win-x64.zip'
 node=Path(shutil.which('node'))
 assert hashlib.sha256(node.read_bytes()).hexdigest()=='48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcB38e'.lower(),'Use official Node 24.24.0 Windows x64'
 runtime=[]

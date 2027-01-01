@@ -1,3 +1,4 @@
+import {markdown} from './markdown.mjs'
 import {footerUsage} from './footer.mjs'
 import {activity} from './activity.mjs'
 import {basename} from 'node:path'
@@ -81,7 +82,7 @@ export function screen(sh){
      }
      const entries=busy?[...wrapped]:wrapped
      if(busy&&draft.trim()&&!/^[{\[]/.test(draft.trimStart())){
-       for(const line of draft.slice(-4096).split(/\r?\n/)){
+       for(const {text:line} of markdown(draft.slice(-4096))){
          const text=safe(line)
          if(visibleWidth(text)<=w)entries.push(plain+text)
          else for(const part of wrapText(text,w))entries.push(plain+fit(part,w))
@@ -183,7 +184,11 @@ export function screen(sh){
      resetDraft();clearInterval(clock);clock=null
      const d=result.data
      if(!d?.sessionId||!Object.hasOwn(d,'answer')){if(result.text)append(result.text);return}
-     if(d.answer){append('');append(d.answer)}
+     if(d.answer){
+       append('')
+       for(const {text,tone} of markdown(d.answer))append(text,tone==='heading'?ESC+'1;97m':tone==='muted'?dim:tone==='code'?white:plain)
+     }
+     if(d.audit?.review?.length)append('Review requested items '+d.audit.review.join(', ')+' · /quality',white)
      if(d.team?.review){
        const r=d.team.review
        if(d.team.local)append('Local '+d.team.local.backend+' · '+d.team.local.count+' hunks · evidence '+d.team.evidence?.status,dim)
@@ -203,7 +208,7 @@ export function screen(sh){
          }
        }catch{append('Preview unavailable. /diff',dim)}
        append('')
-       append((d.autoApplied?'Applied   +':'Staged   +')+d.diff.insertions+'  -'+d.diff.deletions+'    ·    '+(d.verification==='unverified'?'Tests unverified':d.verification))
+       append((d.autoApplied?'Applied   +':'Staged   +')+d.diff.insertions+'  -'+d.diff.deletions+'    ·    '+(d.verification==='unverified'?'Tests unverified':(d.audit?.check??'verification')+' '+d.verification))
        append(d.autoApplied?'/diff    /quality    /undo    /why':'/diff    /quality    /why',dim)
      }
      if(!d.complete&&d.lastStop==='INCOMPLETE'&&(d.scope?.requestLimitReached??(d.usage?.physicalPosts===sh.maxRequests))){

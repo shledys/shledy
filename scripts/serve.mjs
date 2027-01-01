@@ -9,7 +9,7 @@ createServer((req,res)=>{
  const old={'/index.html':'/','/docs.html':'/docs','/docs/':'/docs'}
  if(old[url.pathname]){res.writeHead(308,{Location:old[url.pathname]+url.search}).end();return}
  const path=url.pathname==='/'?'index.html':/^\/docs(?:\/[a-z0-9-]+){0,2}$/.test(url.pathname)?'docs.html':url.pathname.slice(1)
- const release=path==='install.ps1'||/^releases\/shledy-0\.1\.0-alpha\.5-win-x64\.(zip|tar\.xz)$/.test(path)
+ const release=path==='install.ps1'||/^releases\/shledy-0\.1\.0-alpha\.6-win-x64\.(zip|tar\.xz)$/.test(path)
  if(!/^[a-zA-Z0-9.-]+\.(html|css|js|svg)$/.test(path)&&!release){res.writeHead(404).end();return}
  const file=fileURLToPath(new URL(release?'release/'+path.split('/').at(-1):'site/'+path,base))
  const s=statSync(file,{throwIfNoEntry:false})

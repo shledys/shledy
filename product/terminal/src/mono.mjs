@@ -78,7 +78,9 @@ async function report(sh,cmd,id){
  const s=await sh.getAdapter().savedSession(id)
  if(cmd==='quality'){
    const a=s.audit
-   return msg(sh,'review '+(a?.issue??a?.contract?.status??'unknown')+' · checked '+(a?.checked??'?')+' · unconfirmed '+(a?.unconfirmed??'?')+' · tests '+(s.verification??'unverified')+' · stop '+(s.stop??'—'))
+   if(s.progress?.strategy)msg(sh,'Strategy · '+s.progress.strategy)
+   for(const item of a?.requirements??[])msg(sh,'Requirement '+item.index+' · '+item.status)
+   return msg(sh,'review '+(a?.issue??a?.contract?.status??'unknown')+' · checked '+(a?.checked??'?')+' · unconfirmed '+(a?.unconfirmed??'?')+' · '+(a?.check??'verification')+' '+(s.verification??'unverified')+' · stop '+(s.stop??'—'))
  }
  if(cmd==='context'){
    const c=s.scope?.context,stats=s.scope?.diagnostic
