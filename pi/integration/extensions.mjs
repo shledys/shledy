@@ -60,7 +60,7 @@ export async function connect(server,source,signal){
     return new Promise((resolve,reject)=>{pending.set(key,{resolve,reject});send({id:key,method,params});}).finally(()=>clearTimeout(timer));
   }
   try{
-    const init=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'shledy',version:'0.1.0-alpha.6'}});
+    const init=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'shledy',version:'0.1.0-alpha.7'}});
     if(!['2025-11-25','2025-06-18','2025-03-26','2024-11-05'].includes(init.protocolVersion)||!init.capabilities?.tools)throw Error('MCP_INCOMPATIBLE');
     send({method:'notifications/initialized'});
     const list=await rpc('tools/list',{});

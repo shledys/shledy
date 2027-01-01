@@ -9,12 +9,12 @@ process.stdout.on('error',error=>{
 })
 const args=process.argv.slice(2)
 const cmd=args[0]
-if(cmd==='update'){console.error('Manual updates only. Install a verified Shledy archive.');process.exit(2)}
-if(!args.length&&process.stdin.isTTY&&process.stdout.isTTY&&process.platform==='win32'){
+if(cmd==='update'){
   try{
-    const result=await (await import('../pi/integration/channel.mjs')).manage('startup')
-    if(result?.version)console.error('Shledy '+result.version+' installed for the next launch.')
-  }catch{console.error('Automatic update unavailable. Continuing with the installed version.')}
+    if(args.length>2)throw Error('UNKNOWN_UPDATE_OPTION')
+    console.log(JSON.stringify(await (await import('../pi/integration/channel.mjs')).manage(args[1]??'--latest')))
+  }catch(e){console.error(/^[A-Z_]+$/.test(e.message)?e.message:'Update unavailable. Check the installation and network.');process.exitCode=1}
+  process.exit(process.exitCode??0)
 }
 let handled=false
 if(['index','profile-check'].includes(cmd)||(['run','resume'].includes(cmd)&&args[1]==='--profile-file')){
@@ -52,12 +52,9 @@ else if(handled){ /* Offline command handled above. */ } else if (['--version','
     if(args.includes('--json'))console.log(JSON.stringify(rows))
     else for(const row of rows)console.log(typeof row==='string'?row:row.kind?[row.id,row.kind,row.models,row.name].join('  '):JSON.stringify(row))
   }catch{console.error('Use shledy providers [filter] or shledy models ID [MODEL]');process.exitCode=1}
-} else if (cmd==='exec'||cmd==='update') {
+} else if (cmd==='exec') {
   try {
-    const run=cmd==='exec'?(await import('../pi/integration/runner.mjs')).terminal:(await import('../pi/integration/update.mjs')).update
-    const result=cmd==='update'&&args.length===2&&['--auto-on','--auto-off','--check','--latest','--rollback'].includes(args[1])
-      ?await (await import('../pi/integration/channel.mjs')).manage(args[1])
-      :await run(args.slice(1))
+    const result=await (await import('../pi/integration/runner.mjs')).terminal(args.slice(1))
     console.log(JSON.stringify(result))
     if(result.status==='failed')process.exitCode=1
   } catch(e) {
@@ -84,8 +81,11 @@ else if(handled){ /* Offline command handled above. */ } else if (['--version','
   if(process.stdin.isTTY&&process.stdout.isTTY&&process.env.SHLEDY_PLAIN!=='1')process.env.SHLEDY_MONO='1'
   const {main}=await import('../product/terminal/src/cli.mjs')
   const help=(!cmd&&(!process.stdin.isTTY||!process.stdout.isTTY))||['--help','-h'].includes(cmd)
+  if(!help&&process.stdin.isTTY&&process.stdout.isTTY&&process.platform==='win32'&&!args.includes('--json')){
+    try{(await import('../pi/integration/channel.mjs')).background()}catch{}
+  }
   if(help&&!args.includes('--json')){
-    console.log('Shledy '+pkg.version+'\n\nshledy providers     Provider catalog\nshledy models ID     List models\nshledy scope -- TASK  Preview files offline\nshledy auth --help  Manage provider credentials\nshledy core --help  OpenCode Go isolated patch\nshledy pi --help    Additional CLI tools\n')
+    console.log('Shledy '+pkg.version+'\n\nshledy update        Install latest · --check · --auto-off · --auto-on · --rollback\nshledy providers     Provider catalog\nshledy models ID     List models\nshledy scope -- TASK  Preview files offline\nshledy auth --help  Manage provider credentials\nshledy core --help  OpenCode Go isolated patch\nshledy pi --help    Additional CLI tools\n')
   }
   process.exitCode=await main(help&&!cmd?['--help']:args)
 }

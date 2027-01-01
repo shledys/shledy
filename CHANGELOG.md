@@ -1,5 +1,9 @@
 # Shledy 0.1 Alpha
 
+## v0.1.0-alpha.7
+
+Windows interactive launches check for signed updates in the background. Updates activate on the next launch. Run the installer once to upgrade from earlier releases. See [update controls](https://shledy.com/docs/install).
+
 ## v0.1.0-alpha.6
 
 The built-in agent adapts its strategy to the task, groups file operations and detects repeated results. Use `/quality` to review evidence for individual requirements and supported isolated checks. Terminal replies render common Markdown formatting.
