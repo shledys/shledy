@@ -29,20 +29,6 @@ Type `/connect` to choose a [provider](https://shledy.com/docs.html#providers), 
 
 [Replay the session with playback controls](https://shledy.com/#example) · Condensed CLI output with scripted model responses.
 
-## Google connections
-
-Choose **Google / Gemini** in `/connect`. Select **Gemini API key** for the Shledy engine or **Google Antigravity** for the external [Antigravity CLI](https://antigravity.google/docs/cli/acp/). Install `agy.exe` under `%LOCALAPPDATA%\agy\bin`. The CLI reuses its Google sign-in or opens your browser. Check your plan and credit settings in Antigravity.
-
-Use `/model` and `/effort` to select options available to your account. Antigravity runs in its own default permission mode in a single trusted folder. Its own rules apply. Changes are direct and Shledy budgets and `/undo` do not apply. Ctrl+C cancels a turn. Use `/new` for a new session.
-
-## While Shledy works
-
-Type a follow-up and press Enter to queue it. Esc cancels the running turn and starts the next queued message after cleanup. Completed commands are not rolled back. The queue lives in this terminal only.
-
-Use `/attach "path"` or `/attach` for the Windows clipboard, then send a message. Use `/detach` to clear attachments. Vision support depends on the provider and model. PNG, JPEG and WebP are supported up to four images and 5 MiB combined.
-
-The footer and `/usage` show provider limits when available. `/tokens` shows usage and timing. With network access, Shledy checks the active connection in the background about once a minute. OpenCode Go reports plan windows, DeepSeek API reports balance, and OpenRouter reports the key limit when set. For ChatGPT, Shledy can start the Microsoft Store Codex app-server locally and compare the signed-in email before requesting Codex limits. The Codex windows may differ from the Shledy allowance or workspace. Other APIs may report request rate limits. Missing data is marked unavailable.
-
 ## Try a small fix
 
 Start on a clean branch. For example, imagine a shopping cart that charges for only one item when you order two.
