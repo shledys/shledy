@@ -1,6 +1,6 @@
 // Grants live only in this terminal. Pin every approved directory, including inactive siblings.
-import {lstat,realpath} from 'node:fs/promises'
-import {isAbsolute,parse,resolve,relative,sep} from 'node:path'
+import {mkdir,lstat,realpath} from 'node:fs/promises'
+import {join,isAbsolute,parse,resolve,relative,sep} from 'node:path'
 import {homedir} from 'node:os'
 
 const deny=()=>{throw Error('ACCESS_DENIED')}
@@ -23,6 +23,21 @@ async function identify(path){
  if(!stat.ino)deny()
  return {path:canonical,id:stat.dev+'-'+stat.ino}
 }
+// Broad launch directories are shell locations, never project snapshots.
+export async function prepareLaunch(sh){
+ const cwd=resolve(sh.workspace)
+ const home=relative(cwd,homedir())===''
+ const system=process.platform==='win32'&&[process.env.SystemRoot,process.env.ProgramFiles,process.env.ProgramData,process.env['ProgramFiles(x86)']].filter(Boolean).some(p=>inside(p,cwd))
+ if(!home&&!system&&cwd!==parse(cwd).root)return
+ const {checkedFutureDirectory,checkedRoot}=await import('../../../dist/src/workspace/policy.js')
+ const base=sh.env.LOCALAPPDATA||join(homedir(),'.local','share')
+ const dir=await checkedFutureDirectory(join(base,'Shledy','Workspace'))
+ if([sh.stateDir,sh.authDir,sh.goDir].filter(Boolean).some(p=>inside(dir,p)||inside(p,dir)))deny()
+ await mkdir(dir,{recursive:true,mode:0o700})
+ sh.workspace=await checkedRoot(dir)
+ sh.launchDir=cwd
+ sh.launchWorkspace=sh.workspace
+}
 export async function accessFor(sh){
  if(sh.access)return sh.access
  const project=await identify(sh.workspace)
@@ -35,6 +50,7 @@ export async function accessFor(sh){
    sh.workspace=root.path
  }
  const access={
+   get shellRoot(){return active===project&&sh.launchDir?sh.launchDir:active.path},
    get identity(){return active.id},
    linked(){return roots.flatMap((r,i)=>r===active?[]:[{index:i,...r}])},
    async assertLinked(r){
@@ -54,7 +70,7 @@ export async function accessFor(sh){
    },
    revoke(){move(project);roots=[project]},
    async command(arg){
-     if(!arg)return roots.map((x,i)=>(x===active?'* ':'  ')+i+'  '+x.path).join('\n')+
+     if(!arg)return (sh.launchDir&&active===project&&sh.permission==='turbo'?'Turbo shell  '+sh.launchDir+'\n':'')+roots.map((x,i)=>(x===active?'* ':'  ')+i+'  '+x.path).join('\n')+
        '\n/folder link PATH   /folder add PATH   /folder 0   /folder remove N'
      if(sh.permission!=='turbo'&&!arg.startsWith('link ')&&!arg.startsWith('remove '))return 'To switch to an external folder, use /permission turbo.'
      if(/^(add|link) /.test(arg)){

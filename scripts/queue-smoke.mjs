@@ -1,6 +1,6 @@
 import {PassThrough} from 'node:stream'
 import {setTimeout as wait} from 'node:timers/promises'
-import {tmpdir} from 'node:os'
+import {homedir,tmpdir} from 'node:os'
 import {mkdtempSync,rmSync,mkdirSync,writeFileSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -13,6 +13,7 @@ const {Compatible}=await load('pi/integration/compatible.mjs')
 const {picture}=await load('product/terminal/src/images.mjs')
 const {subscription}=await load('product/terminal/src/limits.mjs')
 const dir=mkdtempSync(join(tmpdir(),'shledy-queue-'))
+const home=process.argv.includes('--home')
 const cwd=join(dir,'cart')
 mkdirSync(cwd)
 mkdirSync(join(dir,'auth','auth'),{recursive:true})
@@ -51,11 +52,12 @@ try{
   const body=client.prepare({model:'test',input:[{type:'message',role:'user',content:'hello'}],images:[img],tools:[]}).body
   assert.ok(body.includes(img.data))
  }
- const done=main(['--state',join(dir,'state')],{input,output,error:output,env,cwd})
+ const done=main([...(home?['--permission','turbo']:[]),'--state',join(dir,'state')],{input,output,error:output,env,cwd:home?homedir():cwd})
  await step('',/Enter a task/)
- await step('/attach test.png\r',/Attached/)
+ if(home)await step('/folder\r',/Turbo shell/)
+ await step('/attach '+join(cwd,'test.png')+'\r',/Attached/)
  t0=performance.now()
- await step('hello\r',/stream-1/)
+ await step('дарова\r',/stream-1/)
  console.log('Interactive submit to local first delta',Math.round(performance.now()-t0),'ms')
  await step('hi\rthanks\rhello\r',/Queued 3/)
  await step('\x1b',/stream-2/)
@@ -64,7 +66,7 @@ try{
  assert.equal(aborted,1);assert.equal(count,4)
  assert.ok(wire[0].includes(img.data))
  assert.ok(wire.slice(1).every(s=>!s.includes(img.data)))
- assert.deepEqual(wire.map(s=>JSON.parse(s).filter(m=>typeof m.content==='string').at(-1).content),['hello','hi','thanks','hello'])
+ assert.deepEqual(wire.map(s=>JSON.parse(s).filter(m=>typeof m.content==='string').at(-1).content),['дарова','hi','thanks','hello'])
  assert.ok(text.includes('leftover'))
  await step('\x15/usage\r',/requests remaining 125/)
  assert.match(text,/first text \d+ ms/)

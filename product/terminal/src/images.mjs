@@ -41,7 +41,7 @@ export function attach(sh,raw=''){
  if(sh.images.length>=4)return 'Maximum 4 images per message.'
  try{
   const name=raw.trim().replace(/^["'](.*)["']$/,'$1')
-  const image=name?fileImage(resolve(sh.workspace,name)):clipboard()
+  const image=name?fileImage(resolve(sh.launchDir&&sh.workspace===sh.launchWorkspace?sh.launchDir:sh.workspace,name)):clipboard()
   if([...sh.images,image].reduce((n,i)=>n+i.data.length,0)>7*1024*1024)return 'Images exceed the message size limit.'
   sh.images.push(image)
   return 'Attached · '+image.mimeType+' · /detach clears images'

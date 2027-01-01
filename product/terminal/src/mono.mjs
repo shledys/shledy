@@ -6,7 +6,7 @@ import {authorize} from './grants.mjs'
 import {smallTalk} from '../../../pi/integration/conversation.mjs'
 import {investigation} from '../../../pi/integration/diagnose.mjs'
 import {switchMode,initialize,beginTurn,linkedCommand,clearRules} from './grants.mjs'
-import {accessFor,checkSession,applyCompleted} from './access.mjs'
+import {prepareLaunch,accessFor,checkSession,applyCompleted} from './access.mjs'
 import {providers,inspect} from './registry.mjs'
 import {resolveSelection} from './providers.mjs'
 import {connect,providerRows,chatSelection} from './connect.mjs'
@@ -208,6 +208,7 @@ export async function execute(sh,line){
  return sh.executeInteractiveLine(line)
 }
 export async function interactive(sh){
+ await prepareLaunch(sh)
  if(sh.opts?.addDirs)await initialize(sh)
  else switchMode(sh,sh.opts?.permission??'auto')
  sh.mono=true
