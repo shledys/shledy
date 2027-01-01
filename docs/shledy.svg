@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="350" viewBox="0 0 1200 350" role="img" aria-labelledby="title">
+  <title id="title">Shledy — A coding agent for your terminal. Visit shledy.com</title>
+  <defs>
+    <path id="s" d="M29 0H155V30H182V64H126V38H58V79H125V103H153V126H182V176H153V212H26V180H0V145H54V173H122V118H29V85H0V30H29Z M189 176H223V212H189Z"/>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h2.4v2.4H0z"/></pattern>
+    <pattern id="grid" width="19" height="19" patternUnits="userSpaceOnUse"><path d="M0 0h2v2H0z" fill="#444"/></pattern>
+    <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".48" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+    <mask id="wash"><rect x="-200" y="-50" width="650" height="350" fill="url(#fade)"/></mask>
+    <clipPath id="face"><use xlink:href="#s"/></clipPath>
+    <style>
+      .layer{fill:#060606;stroke:#eee;stroke-width:.85}
+      @media (prefers-reduced-motion:no-preference){
+        .layer{animation:stack 5s cubic-bezier(.45,0,.55,1) infinite}
+        .pixels{animation:scan 5s linear infinite}
+        .cursor{animation:blink 1.25s steps(1) infinite}
+        @keyframes stack{0%,100%{transform:translate(3px,-2px)}50%{transform:translate(1.3px,-.9px)}}
+        @keyframes scan{from{transform:translateX(-356px)}to{transform:translateX(294px)}}
+        @keyframes blink{0%,65%{opacity:1}66%{opacity:.15}}
+      }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1198" height="348" rx="19" fill="#050505" stroke="#303030" stroke-width="2"/>
+  <rect x="608" y="22" width="550" height="306" fill="url(#grid)"/>
+  <g fill="#fafafa" font-family="Arial, Helvetica, sans-serif">
+    <text x="58" y="156" font-size="132" font-weight="bold" letter-spacing="-9">shledy</text>
+    <text x="65" y="217" font-size="32" letter-spacing="-.9" fill="#ddd">A coding agent for your terminal.</text>
+    <g font-family="Consolas, monospace" font-size="23">
+      <text x="65" y="292" fill="#aaa">&gt; shledy.com</text>
+      <path d="M249 290l16-16m-14 0h14v14" stroke="white" stroke-width="2.3" fill="none"/>
+    </g>
+    <rect class="cursor" x="444" y="141" width="56" height="14"/>
+  </g>
+  <g transform="translate(735 87) matrix(1.09 -.09 0 1.09 0 0)">
+    <g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><g class="layer" transform="translate(3 -2)"><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g><use xlink:href="#s"/></g>
+    <use xlink:href="#s" fill="#fafafa"/>
+    <g clip-path="url(#face)"><g class="pixels"><rect x="-200" y="-50" width="650" height="350" fill="url(#dots)" mask="url(#wash)"/></g></g>
+  </g>
+</svg>
