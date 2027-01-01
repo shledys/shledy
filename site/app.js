@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s)
 const command='irm https://shledy.com/install.ps1 | iex'
 const icon='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2h1"/></svg>'
 $('header').innerHTML='<a class="brand" href="/"><img src="/shledy.svg" alt="">shledy</a><nav><a href="/docs">Docs</a><a href="/docs/release">Changelog</a><a href="https://github.com/shledys/shledy" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><button aria-label="Search docs"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button></nav>'
-$('footer').innerHTML='<a href="/">Shledy / 0.1.0-alpha.8</a><a href="/docs/security">Security ↗</a><a href="/docs/license">License ↗</a>'
+$('footer').innerHTML='<a href="/">Shledy / 0.1.0-alpha.9</a><a href="/docs/security">Security ↗</a><a href="/docs/license">License ↗</a>'
 const keys=Object.keys(pages)
 const motion=matchMedia('(prefers-reduced-motion: no-preference)')
 function reveal(element,distance=12,delay=0){

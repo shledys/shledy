@@ -1,5 +1,9 @@
 # Shledy 0.1 Alpha
 
+## v0.1.0-alpha.9
+
+ChatGPT usage now works independently of the Codex app. Shledy reports sharing limits and shows usage windows only when provided. Casual conversation starts faster.
+
 ## v0.1.0-alpha.8
 
 Automated Windows release builds now verify both installer formats and the signed update path before publication.

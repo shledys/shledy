@@ -9,7 +9,7 @@ import { LocalTools } from '../dist/src/tools/index.js';
 import { CONTEXT_FILE_CANDIDATES } from './context-files.mjs';
 import { stripAnsi } from './ui-format.mjs';
 
-const DEFAULT_VERSION = '0.1.0-alpha.8';
+const DEFAULT_VERSION = '0.1.0-alpha.9';
 const REQUIRED_NODE_MAJOR = 24;
 const DIST_MTIME_TOLERANCE_MS = 1000;
 

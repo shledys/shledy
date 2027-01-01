@@ -1,6 +1,6 @@
 {
   "name": "shledy",
-  "version": "0.1.0-alpha.8",
+  "version": "0.1.0-alpha.9",
   "description": "Shledy — a local coding agent with project-aware editing",
   "type": "module",
   "license": "MIT",
