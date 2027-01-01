@@ -1,3 +1,4 @@
+import {chatUsage} from './chat-usage.mjs'
 import {meters,subscription} from './limits.mjs'
 import {accessFor} from './access.mjs'
 import {endpoint,providers} from './registry.mjs'
@@ -14,7 +15,7 @@ function valid(m,now){
 export function footerUsage(sh,id,now=Date.now()){
  if(local(id))return 'Local'
  if(sh.offlinePath||sh.restrictions?.network==='off')return 'Offline'
- if(id==='chatgpt')return chatStatus(sh,now)
+ if(id==='chatgpt')return chatUsage(sh,meterKey(sh,id),now).footer
  const q=current(sh,id),bars=[]
  if(q?.balance)return q.balance
  for(const [name,label] of [['rolling','5h'],['weekly','week'],['monthly','month']]){
@@ -30,22 +31,8 @@ export function footerUsage(sh,id,now=Date.now()){
  }
  return 'Quota unavailable'
 }
-function chatStatus(sh,now){
- const snap=sh.limitSnapshot
- if(snap?.key===meterKey(sh,'chatgpt')&&now>=snap.at&&now-snap.at<60000){
-   if(snap.blocked)return 'ChatGPT · usage limit reached'
-   const n=snap.fields?.['x-ratelimit-remaining-requests']
-   if(/^\d{1,16}$/.test(n))return 'ChatGPT · rate limit · '+n+' req left'
- }
- return 'ChatGPT plan · /usage'
-}
 export function quotaRows(sh,id){
- if(id==='chatgpt'){
-   const status=chatStatus(sh,Date.now())
-   return [status==='ChatGPT plan · /usage'?'ChatGPT plan':status,
-    'ChatGPT does not report the remaining plan percentage or reset time here.',
-    'Manage usage · https://chatgpt.com/settings/usage']
- }
+ if(id==='chatgpt')return chatUsage(sh,meterKey(sh,id)).rows
  const q=current(sh,id)
  if(q?.data){
    const data=Object.fromEntries(Object.entries(q.data).filter(([,m])=>valid(m,Date.now())))

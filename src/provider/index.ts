@@ -176,6 +176,14 @@ export class SiwcProvider implements ProviderPort{
     const val=rsp.headers.get(name);
     if(val&&/^[0-9dhms.]{1,36}$/.test(val))fields[name]=val;
    }
+   // Allowlist numeric window metadata only. These headers are optional on SIWC.
+   for(const slot of ['primary','secondary']){
+    for(const metric of ['used-percent','window-minutes','reset-at']){
+     const name='x-codex-'+slot+'-'+metric;
+     const value=rsp.headers.get(name);
+     if(value&&/^\d{1,10}(?:\.\d{1,6})?$/.test(value))fields[name]=value;
+    }
+   }
    try{onEvent?.({type:'limits',fields});}catch{}
    const secrets=[tok,...(bodyKey?[bodyKey]:[]),...(sessionHeader?[sessionHeader]:[])];
    if(!rsp.ok){const f=await httpFailure(rsp,secrets,combined);result={status:'failed',code:f.code,message:f.message,httpStatus:f.status,usage:null};}

@@ -13,11 +13,24 @@ assert(smallTalk('привет как тебе мой харнесс'))
 for(const text of ['привет, исправь код','как тебе мой проект? проверь main.js','привет проверь проект','проведи ревью'])assert(!smallTalk(text))
 const now=Date.now()
 const sample={authProfile:'a',limitSnapshot:{key:'chatgpt:a',fields:{'x-ratelimit-remaining-requests':'125'},at:now}}
-assert.match(footerUsage(sample,'chatgpt',now),/rate limit.*125/)
+assert.match(footerUsage(sample,'chatgpt',now),/Rate limit.*125/)
 assert.equal(footerUsage(sample,'chatgpt',now+60000),'ChatGPT plan · /usage')
 assert.match(quotaRows(sample,'chatgpt').join(' '),/settings.usage/)
-sample.limitSnapshot.blocked=true
+const {recordChatStop}=await load('product/terminal/src/chat-usage.mjs')
+const fields=sample.limitSnapshot.fields
+Object.assign(fields,{'x-codex-primary-used-percent':'12.5','x-codex-primary-window-minutes':'300','x-codex-primary-reset-at':String(Math.floor(now/1000)+3600),'x-codex-secondary-used-percent':'100','x-codex-secondary-window-minutes':'10080','x-codex-secondary-reset-at':String(Math.floor(now/1000)+86400)})
+assert.match(footerUsage(sample,'chatgpt',now),/5h 87.5% · week 0% left/)
+assert.match(quotaRows(sample,'chatgpt').join(' '),/Resets/)
+fields['x-codex-primary-used-percent']='101'
+fields['x-codex-secondary-reset-at']='1000000000'
+assert.doesNotMatch(footerUsage(sample,'chatgpt',now),/%/)
+recordChatStop(sample,'chatgpt:a','subscription_sharing_workplace_individual_usage_limit_exceeded')
+assert.match(footerUsage(sample,'chatgpt'),/Workspace limit reached/)
+recordChatStop(sample,'chatgpt:a','subscription_sharing_usage_unavailable')
+assert.match(footerUsage(sample,'chatgpt'),/temporarily unavailable/)
+recordChatStop(sample,'chatgpt:a','subscription_sharing_usage_limit_exceeded')
 assert.match(footerUsage(sample,'chatgpt'),/limit reached/)
+assert.match(footerUsage(sample,'chatgpt',Date.now()+120000),/Last request · Sharing limit reached/)
 sample.authProfile='b'
 assert.doesNotMatch(footerUsage(sample,'chatgpt'),/limit reached|125/)
 assert.equal(balanceText('deepseek',{balance_infos:[{currency:'USD',total_balance:'19.77'}]}),'Balance · 19.77 USD')
@@ -83,6 +96,12 @@ SiwcProvider.prototype.stream=async function(req,signal,notify){
  assert.equal(++busy,1)
  notify({type:'dispatched'})
  notify({type:'limits',fields:{'x-ratelimit-remaining-requests':'125'}})
+ if(i===5){
+  busy--
+  const {consumeSSE}=await load('dist/src/provider/sse.js')
+  const event={type:'response.failed',response:{error:{code:'subscription_sharing_usage_limit_exceeded'}}}
+  return consumeSSE(new Response('data: '+JSON.stringify(event)+'\n\n',{headers:{'content-type':'text/event-stream'}}),signal)
+ }
  notify({type:'response.output_text.delta',delta:'stream-'+i})
  try{
   await wait(i===1?8000:i===2?400:40,null,{signal})
@@ -122,6 +141,9 @@ try{
  assert.ok(text.includes('leftover'))
  await step('\x15/usage\r',/settings.usage/)
  assert.doesNotMatch(text,/Terminal 1 req|first text|Requests .*input/)
+ await step('hello\r',/Limit reached\. Stopped without retrying/)
+ await step('/usage\r',/Last request · Sharing limit reached/)
+ assert.equal(count,5)
  input.write('/exit\r')
  assert.equal(await done,0)
  console.log('PASS streaming before completion, Esc, FIFO x3, draft, image routing, rate limits')

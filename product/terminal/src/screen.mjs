@@ -215,7 +215,7 @@ export function screen(sh){
        append('Paused at the local request limit. /resume to continue · /budget to adjust',dim)
        return true
      }
-     if(!d.complete&&/^(?:SUBSCRIPTION_SHARING_USAGE_LIMIT_EXCEEDED|RATE_LIMITED|QUOTA_EXCEEDED|USAGE_LIMIT_EXCEEDED|(?:GO_)?HTTP_429)$/i.test(String(d.lastStop??''))){
+     if(!d.complete&&/^(?:SUBSCRIPTION_SHARING_(?:WORKPLACE_INDIVIDUAL_)?USAGE_LIMIT_EXCEEDED|RATE_LIMITED|QUOTA_EXCEEDED|USAGE_LIMIT_EXCEEDED|(?:GO_)?HTTP_429)$/i.test(String(d.lastStop??''))){
        append('Limit reached. Stopped without retrying. Check /usage',dim)
        return true
      }

@@ -1,3 +1,4 @@
+import {recordChatStop} from './chat-usage.mjs'
 import {quotaMonitor,meterKey,quotaRows} from './footer.mjs'
 import {attach} from './images.mjs'
 import {google} from './antigravity.mjs'
@@ -247,7 +248,7 @@ export async function interactive(sh){
    let refused=false
    try{if(!sh.reader.stopping)await applyCompleted(sh,result)}catch(e){refused=true;if(e.message==='ROLLBACK_CONFLICT')view.append('Rollback conflict. Check all folders manually.')}finally{sh.permissions=null;sh.turnMode=null}
    const d=result.data
-   if(sh.getSelection().provider==="chatgpt"&&d?.lastStop==="SUBSCRIPTION_SHARING_USAGE_LIMIT_EXCEEDED")sh.limitSnapshot={key:meterKey(sh,"chatgpt"),at:Date.now(),blocked:true}
+   if(sh.getSelection().provider==='chatgpt')recordChatStop(sh,meterKey(sh,'chatgpt'),d?.lastStop)
    if(d?.usage&&d.provider){
      const key=d.sessionId
      if(sh.turnClock)sh.timings.set(key,sh.turnClock)
