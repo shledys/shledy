@@ -73,6 +73,7 @@ export class GoogleSession{
   if(u.sessionUpdate==='config_option_update')this.update(u)
   const sh=this.turn
   if(!sh)return
+  if(u.sessionUpdate==='usage_update'&&Number.isSafeInteger(u.used)&&Number.isSafeInteger(u.size)&&u.used>=0&&u.size>0&&u.used<=u.size)this.contextUsage='Context '+u.used.toLocaleString('en-US')+' / '+u.size.toLocaleString('en-US')
   if(u.sessionUpdate==='agent_message_chunk'&&u.content?.type==='text'){
    this.answer+=u.content.text
    sh.preview?.(this.answer)
@@ -112,6 +113,7 @@ export class GoogleSession{
    r=await create()
   }
   if(!r.sessionId)throw fail('protocol')
+  this.contextUsage=null
   this.id=r.sessionId
   this.update(r)
   if(!this.rows('model').length)throw fail('models')

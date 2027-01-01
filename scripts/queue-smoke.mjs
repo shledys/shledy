@@ -7,6 +7,44 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 const root=resolve(process.argv[2]??'.')
 const load=file=>import(pathToFileURL(join(root,file)))
+const {footerUsage,quotaMonitor}=await load('product/terminal/src/footer.mjs')
+const {screen}=await load('product/terminal/src/screen.mjs')
+for(const columns of [80,120,180]){
+ let frame=''
+ const data=Object.fromEntries(['rolling','weekly','monthly'].map((k,i)=>[k,{status:'ok',percent:[0,98,63][i]}]))
+ const view=screen({workspace:root,output:{columns,rows:24,write:t=>frame+=t},env:{SHLEDY_NO_ANIMATION:'1'},
+   getSelection:()=>({provider:'opencode-go',model:'deepseek-v4.1-flash',effort:'max'}),getMode:()=>'build',
+   goQuota:{at:Date.now(),data},meters:new Map([['opencode-go',new Map([['s',{total:2518,physicalPosts:1,input:2000,cached:0}]])]])})
+ view.repaint()
+ assert.match(frame,/5h 100%.*2%.*37% left.*2,518.*cache 0%/)
+ view.close()
+}
+{
+ let id='opencode-go',calls=0
+ const sh={getSelection:()=>({provider:id}),authProfile:'a',meters:new Map(),restrictions:{network:'ask'}}
+ const data={rolling:{percent:12,status:'ok'},weekly:{percent:98,status:'rate-limited'},monthly:{percent:101,status:'ok'}}
+ const observer=quotaMonitor(sh,()=>{},async(_,__,opts)=>{calls++;opts.onUsage(data)},async()=>'.')
+ try{
+   observer.refresh()
+   await wait(5)
+   assert.equal(calls,0)
+   sh.restrictions={}
+   observer.refresh()
+   await wait(5)
+   assert.equal(footerUsage(sh,id),'5h 88% · week 2% left')
+   observer.refresh()
+   assert.equal(calls,1)
+   id='chatgpt'
+   observer.refresh()
+   assert.equal(footerUsage(sh,id),'')
+   sh.meters.set('chatgpt:a',new Map([['x',{total:100,input:80,cached:50,physicalPosts:1}],['y',{total:200,input:120,cached:100,physicalPosts:2}]]))
+   assert.match(footerUsage(sh,id),/3 req · 300 tokens · cache 75%/)
+   sh.authProfile='b'
+   assert.equal(footerUsage(sh,id),'')
+   assert.equal(footerUsage(sh,'anthropic'),'')
+   console.log('PASS active provider, profile switch, weighted cache, quota and network restrictions')
+ }finally{observer.close()}
+}
 const {main}=await load('product/terminal/src/cli.mjs')
 const {SiwcProvider}=await load('dist/src/provider/index.js')
 const {Compatible}=await load('pi/integration/compatible.mjs')

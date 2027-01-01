@@ -1,3 +1,4 @@
+import {footerUsage} from './footer.mjs'
 import {activity} from './activity.mjs'
 import {basename} from 'node:path'
 import {visibleWidth,wrapText} from './render.mjs'
@@ -24,7 +25,7 @@ export function screen(sh){
  let composing=false,queued=0,stopping=false,noticeText='',started=0
  let meter,clock,lastPaint=0,draft='',flush
  function resetDraft(){clearTimeout(flush);flush=null;draft=''}
- let previous=[],input={},options=[],active=0,query='',history=[],offset=0,usage,progress='',busy=false
+ let previous=[],input={},options=[],active=0,query='',history=[],offset=0,progress='',busy=false
  let splash=sh.env.SHLEDY_NO_ANIMATION!=='1'&&sh.env.REDUCE_MOTION!=='1',tick=0,timer
  let lastWidth=0,wrapped=[],wrapWidth=0
  function paint(){
@@ -101,11 +102,20 @@ export function screen(sh){
      at(height-5,rule)
      at(height-4,white+' '+prompt+(!confirm&&sh.images?.length?'['+sh.images.length+' image] ':'')+(shown?safe(shown):confirm?'':dim+fit(hint,w-4)))
      at(height-3,rule)
-     const stats=usage?.total!=null?usage.total.toLocaleString('en-US')+' tokens'+(usage.cachePercent!=null?' · cache '+usage.cachePercent+'%':''):'v'+VERSION
+     let stats=footerUsage(sh,s.provider)||'v'+VERSION
+     if(visibleWidth(stats)>w)stats=stats.replace('Terminal ','').replace('week ','7d ').replace('month ','mo ').replace(' tokens',' tok')
+     if(visibleWidth(stats)>w)stats=stats.replaceAll(' · ',' ').replace(/\d[\d,]* req /,'')
      const model=!sh.forced&&!sh.offlinePath&&!sh.currentSessionId&&s.provider==='chatgpt'?'Choose a provider · /connect':s.provider+' / '+s.model+(s.effort==='none'?'':' · '+s.effort)
      const telemetry=meter?.stats()
-     at(height-2,plain+pair(model,dim+(busy&&telemetry?telemetry:stats)))
-     if(telemetry&&(!busy||visibleWidth(model+telemetry)+12>w))at(height-1,dim+fit(telemetry,w))
+     const enough=visibleWidth(model)+visibleWidth(stats)+2<=w
+     const live=telemetry&&visibleWidth(model)+visibleWidth(telemetry)+2<=w
+     if(enough){
+       at(height-2,plain+pair(model,dim+stats))
+       if(telemetry)at(height-1,dim+fit(telemetry,w))
+     }else{
+       at(height-2,plain+(live?pair(model,dim+telemetry):fit(model,w)))
+       at(height-1,dim+fill(w-visibleWidth(fit(stats,w)))+fit(stats,w))
+     }
      cx=Math.min(cols,pad+2+visibleWidth(prompt)+(!confirm&&sh.images?.length?('['+sh.images.length+' image] ').length:0)+visibleWidth(shown)-(input.after||0))
    }
    const redraw=lastWidth!==cols||previous.length!==height
@@ -123,6 +133,7 @@ export function screen(sh){
  }
  function resize(){sh.width=out.columns||80;sh.reader?.repaint();paint()}
  return {
+   repaint:paint,
    open(){
      write(ESC+'?1049h'+ESC+'?25l')
      if(out===process.stdout)process.title='shledy'
@@ -139,14 +150,14 @@ export function screen(sh){
      draft=text.slice(-8192)
      if(busy&&!flush)flush=setTimeout(()=>{flush=null;paint()},45)
    },
-   notice(text){if(sh.acp)usage=null;progress=text;busy=true;options=[];input={};paint()},
+   notice(text){progress=text;busy=true;options=[];input={};paint()},
    key(key){stop();if(key==='page-up'||key==='page-down'){offset+=(key==='page-up'?1:-1)*Math.max(2,(out.rows||24)-13);paint();return true}offset=0},
    warn(t){noticeText=t;paint()},
    draft(text,n,stop){composing=true;busy=true;queued=n;stopping=stop;noticeText='';input={shown:[...text].slice(-Math.max(8,(out.columns||80)-30)).join('')};paint()},
    frame(state){composing=false;if(state.shown||state.promptText!=='❯ ')stop();input=state;busy=false;paint()},
    start(line){composing=false;started=performance.now();noticeText='';resetDraft();clearInterval(clock);clock=setInterval(()=>{if(busy)paint()},300);clock.unref?.();stop();meter=null;busy=true;offset=0;progress='';options=[];input={};if(history.length)append('');append('> '+line,white);paint()},
    step(ev){
-     if((ev.type==='request'||ev.type==='retry')&&!meter){meter=activity();usage=null;clock??=setInterval(()=>{if(busy&&meter)paint()},450);clock.unref?.()}
+     if((ev.type==='request'||ev.type==='retry')&&!meter){meter=activity();clock??=setInterval(()=>{if(busy&&meter)paint()},450);clock.unref?.()}
      if(!meter)return
      if(ev.type==='request'||ev.type==='delta'||ev.type==='retry')busy=true
      if(ev.type==='request'||ev.type==='operation'||ev.type==='retry')resetDraft()
@@ -172,7 +183,6 @@ export function screen(sh){
      resetDraft();clearInterval(clock);clock=null
      const d=result.data
      if(!d?.sessionId||!Object.hasOwn(d,'answer')){if(result.text)append(result.text);return}
-     usage=d.usage
      if(d.answer){append('');append(d.answer)}
      if(d.team?.review){
        const r=d.team.review

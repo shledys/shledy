@@ -41,7 +41,7 @@ Type a follow-up and press Enter to queue it. Esc cancels the running turn and s
 
 Use `/attach "path"` or `/attach` for the Windows clipboard, then send a message. Use `/detach` to clear attachments. Vision support depends on the provider and model. PNG, JPEG and WebP are supported up to four images and 5 MiB combined.
 
-`/usage` shows reported usage and available timing data. ChatGPT plan balances may only be visible in your account settings.
+`/usage` shows reported usage and available timing data. The footer totals requests and tokens for the selected provider in this terminal. OpenCode Go also shows the remaining percentages for each reported plan window, refreshed in the background when network access is allowed. ChatGPT plan balances may only be visible in your account settings.
 
 ## Try a small fix
 

@@ -11,7 +11,7 @@ export function meters(usage,now=Date.now()){
    return prefix+(100-p+'% left').padEnd(10)+'  '+p+'% used'+(meter.status==='rate-limited'?'  Limited':'')+'  '+(time?'Resets '+time+wait:'Reset unavailable')
  })
 }
-export async function subscription(provider,source,{offline=false,request=fetch,credential,rows,snapshot}={}){
+export async function subscription(provider,source,{offline=false,request=fetch,credential,rows,snapshot,onUsage,signal}={}){
  if(provider!=='opencode-go'){
   const all=Array.from(rows?.values()??[])
   const sum=k=>all.length&&all.every(x=>Number.isSafeInteger(x[k]))?all.reduce((n,x)=>n+x[k],0).toLocaleString('en-US'):'—'
@@ -34,9 +34,10 @@ export async function subscription(provider,source,{offline=false,request=fetch,
  if(offline)return ['OpenCode Go   Offline. Live limits unavailable.']
  try{
    const key=await (credential??(await import('../../../pi/opencode-go.mjs')).goCredential)(source)
-   const r=await request(url,{headers:{Authorization:'Bearer '+key},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000)})
+   const r=await request(url,{headers:{Authorization:'Bearer '+key},redirect:'error',cache:'no-store',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(6000)]):AbortSignal.timeout(6000)})
    if(!r.ok)return ['OpenCode Go   '+({401:'Check your API key.',403:'Check your subscription.',429:'Try again later.'}[r.status]??'Limits unavailable.')]
    const {usage}=await r.json()
+   onUsage?.(usage)
    return ['OpenCode Go   Subscription limits   ·   local time',...meters(usage)]
  }catch(e){return ['OpenCode Go   '+(e?.message==='GO_KEY_NOT_READY'?'Connect your Go account.':'Live limits unavailable. Try again later.')]}
 }

@@ -1,3 +1,4 @@
+import {quotaMonitor,meterKey} from './footer.mjs'
 import {attach} from './images.mjs'
 import {google} from './antigravity.mjs'
 import {workflow,workflowCommands,turnContext} from './workflow.mjs'
@@ -183,10 +184,10 @@ export async function execute(sh,line){
    const offline=!!sh.offlinePath||sh.restrictions?.network==='off'
    const source=provider==='opencode-go'&&!offline?await (await accessFor(sh)).check():null
    if(provider==='opencode-go'&&!offline&&sh.restrictions?.network==='ask'&&!await authorize(sh,'network','opencode.ai'))return msg(sh,'Network denied')
-   const rows=sh.meters.get(provider+(provider==='chatgpt'?':'+sh.authProfile:''))
-   const clock=sh.timings.get(provider+(provider==='chatgpt'?':'+sh.authProfile:''))
+   const rows=sh.meters.get(meterKey(sh,provider))
+   const clock=sh.timings.get(meterKey(sh,provider))
    const snapshot=sh.limitSnapshot?.profile===sh.authProfile?sh.limitSnapshot:null
-   for(const row of await subscription(provider,source,{offline,rows,snapshot}))msg(sh,row)
+   for(const row of await subscription(provider,source,{offline,rows,snapshot,onUsage:data=>sh.quota?.manual(data)}))msg(sh,row)
    if(clock?.ready!=null)msg(sh,['Last turn · preparation '+clock.ready+' ms',clock.sent!=null&&'dispatch '+clock.sent+' ms',clock.text!=null&&'first text '+clock.text+' ms'].filter(Boolean).join(' · ')+' from turn start')
    return
  }
@@ -246,7 +247,7 @@ export async function interactive(sh){
    try{if(!sh.reader.stopping)await applyCompleted(sh,result)}catch(e){refused=true;if(e.message==='ROLLBACK_CONFLICT')view.append('Rollback conflict. Check all folders manually.')}finally{sh.permissions=null;sh.turnMode=null}
    const d=result.data
    if(d?.usage&&d.provider){
-     const key=d.provider+(d.provider==='chatgpt'?':'+sh.authProfile:'')
+     const key=meterKey(sh,d.provider)
      if(sh.turnClock)sh.timings.set(key,sh.turnClock)
      const rows=sh.meters.get(key)??new Map()
      rows.set(d.sessionId,d.usage);sh.meters.set(key,rows)
@@ -267,6 +268,8 @@ export async function interactive(sh){
  sh.reader=createLineReader({input:sh.input,output:sh.output,env:sh.env,palette:ui})
  try{
    view.open()
+   sh.quota=quotaMonitor(sh,view.repaint)
+   sh.quota.refresh()
    if(!sh.offlinePath&&sh.getAdapter&&!sh.opts?.core)sh.getAdapter().warmup?.().catch(()=>{})
    for(;;){
      const r=sh.reader.nextMessage()??await sh.reader.readLine('❯ ')
@@ -278,10 +281,10 @@ export async function interactive(sh){
      if(task){sh.turnClock={begin:performance.now()};sh.reader.beginMessage()}
      try{if(await execute(sh,r.line.trim())===-1)break}
      catch(e){if(e.message==='ACCESS_DENIED'||r.line.startsWith('/folder'))msg(sh,'Folder access denied. Use /folder to list allowed folders.');else msg(sh,'Command unavailable. Check your model, options and profile. /help')}
-     finally{if(task){sh.turnClock=null;sh.reader.endMessage()};sh.turnImages=[]}
+     finally{sh.quota.refresh(/^\/(connect|auth)(?:\s|$)/.test(r.line.trim()));if(task){sh.turnClock=null;sh.reader.endMessage()};sh.turnImages=[]}
    }
    return 0
- }finally{sh.acp?.close();sh.preview=null;view.close();sh.reader.close();sh.reader=null;sh.notice=null;sh.monoStep=null;Object.assign(sh,original)}
+ }finally{sh.quota?.close();sh.acp?.close();sh.preview=null;view.close();sh.reader.close();sh.reader=null;sh.notice=null;sh.monoStep=null;Object.assign(sh,original)}
 }
 
 export function taskMode(text,limit,turbo=false){
