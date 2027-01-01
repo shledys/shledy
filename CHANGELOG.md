@@ -1,5 +1,9 @@
 # Shledy 0.1 Alpha
 
+## v0.1.0-alpha.3
+
+Google Antigravity via ACP, browser sign-in when required, permission requests and model selection. The ChatGPT CLI catalog now comes from the signed-in profile.
+
 ## v0.1.0-alpha.2
 
 Choose a sign-in method in /connect. ChatGPT loads models after browser sign-in. API keys entered in the terminal stay in memory for this session. Anthropic uses the Messages API.

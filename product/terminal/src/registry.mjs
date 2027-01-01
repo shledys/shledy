@@ -16,7 +16,7 @@ const table=new Map()
 export const modelOK=m=>typeof m==='string'&&/^[a-zA-Z0-9][\w./:-]{0,99}$/.test(m)
 function add(id,name,kind,models=[]){table.set(id,{id,name,kind,models})}
 add('opencode-go','OpenCode Go','subscription',['deepseek-v4.1-flash'])
-add('chatgpt','ChatGPT','subscription',['gpt-6.2-sol'])
+add('chatgpt','ChatGPT','subscription')
 for(const [id,name,rows] of catalog){
  if(excluded.has(id))continue
  const key=aliases.get(id)??id
@@ -67,5 +67,5 @@ export function inspect(id,model,env=process.env){
  return {id,model,protocol,endpoint:url,credential:key??null,credentialPresent:key?Boolean(env[key]):null}
 }
 export function listing(query=''){
- return providers.filter(p=>(p.id+' '+p.name).toLowerCase().includes(query.toLowerCase())).map(({models,...p})=>({...p,models:models.length}))
+ return providers.filter(p=>(p.id+' '+p.name).toLowerCase().includes(query.toLowerCase())).map(({models,...p})=>({...p,models:p.id==='chatgpt'?'live':models.length}))
 }

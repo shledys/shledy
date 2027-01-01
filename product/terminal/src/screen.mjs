@@ -38,7 +38,7 @@ export function screen(sh){
    const s=sh.getSelection()
    const project=fit(basename(sh.workspace),Math.floor(w*.35))
    const restricted=(sh.turnMode??sh.getMode())!=='build'
-   const badge=[sh.opts?.team?'Team':'',restricted?'Read-only':'',sh.permission==='turbo'?'Turbo · '+(sh.access?.paths.length??1)+((sh.access?.paths.length??1)===1?' folder':' folders')+(sh.offlinePath||restricted||sh.opts?.allowRun||Object.values(sh.restrictions??{}).some(x=>x!=='default')?' · restricted':' · full access'):'Auto',sh.offlinePath?'Offline test':''].filter(Boolean).join(' · ')
+   const badge=sh.acp?"Antigravity · Google permissions":[sh.opts?.team?'Team':'',restricted?'Read-only':'',sh.permission==='turbo'?'Turbo · '+(sh.access?.paths.length??1)+((sh.access?.paths.length??1)===1?' folder':' folders')+(sh.offlinePath||restricted||sh.opts?.allowRun||Object.values(sh.restrictions??{}).some(x=>x!=='default')?' · restricted':' · full access'):'Auto',sh.offlinePath?'Offline test':''].filter(Boolean).join(' · ')
    let cy=height-3,cx=pad+4
    if(splash){
      logo.forEach((r,i)=>{if(tick>=4-i)at(mid-4+i,white+center(i===4&&[1,6].includes(tick)?r.replace('▄',' '):r))})
@@ -132,7 +132,11 @@ export function screen(sh){
      if(out===process.stdout)process.title=title
    },
    menu(line,rows,index){query=line;options=rows;active=index},
-   notice(text){progress=text;busy=true;options=[];input={};paint()},
+   preview(text){
+     draft=text.slice(-8192)
+     if(busy&&!flush)flush=setTimeout(()=>{flush=null;paint()},45)
+   },
+   notice(text){if(sh.acp)usage=null;progress=text;busy=true;options=[];input={};paint()},
    key(key){stop();if(key==='page-up'||key==='page-down'){offset+=(key==='page-up'?1:-1)*Math.max(2,(out.rows||24)-13);paint();return true}offset=0},
    frame(state){if(state.shown||state.promptText!=='❯ ')stop();input=state;busy=false;paint()},
    start(line){resetDraft();stop();meter=null;busy=true;offset=0;progress='';options=[];input={};if(history.length)append('');append('> '+line,white);paint()},

@@ -29,6 +29,12 @@ Type `/connect` to choose a [provider](https://shledy.com/docs.html#providers), 
 
 [Replay the session with playback controls](https://shledy.com/#example) · Condensed CLI output with scripted model responses.
 
+## Google connections
+
+Choose **Google / Gemini** in `/connect`. Select **Gemini API key** for the Shledy engine or **Google Antigravity** for the external [Antigravity CLI](https://antigravity.google/docs/cli/acp/). Install `agy.exe` under `%LOCALAPPDATA%\agy\bin`. The CLI reuses its Google sign-in or opens your browser. Check your plan and credit settings in Antigravity.
+
+Use `/model` and `/effort` to select options available to your account. Antigravity runs in its own default permission mode in a single trusted folder. Its own rules apply. Changes are direct and Shledy budgets and `/undo` do not apply. Ctrl+C cancels a turn. Use `/new` for a new session.
+
 ## Try a small fix
 
 Start on a clean branch. For example, imagine a shopping cart that charges for only one item when you order two.

@@ -1,3 +1,4 @@
+import {google} from './antigravity.mjs'
 import {spawn} from 'node:child_process'
 import {join} from 'node:path'
 import {Readable} from 'node:stream'
@@ -14,7 +15,7 @@ const byId=new Map(providers.map(p=>[p.id,p]))
 const rank=p=>popular.includes(p.id)?popular.indexOf(p.id):popular.length
 export const providerRows=providers.filter(p=>!Object.values(pairs).includes(p.id))
  .sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name,'en'))
- .map(p=>[names[p.id]||p.name,pairs[p.id]?'Subscription / API key':p.kind==='api'?'API key · '+p.id:p.kind,'/connect '+p.id])
+ .map(p=>[names[p.id]||p.name,p.id==='gemini'?'Antigravity / API key':pairs[p.id]?'Subscription / API key':p.kind==='api'?'API key · '+p.id:p.kind,'/connect '+p.id])
 
 export function openLogin(url){
  if(!/^http:\/\/127\.0\.0\.1:\d+\/continue\/[\w-]+$/.test(url))throw Error('Unexpected login URL')
@@ -52,6 +53,14 @@ export async function connect(sh,id,requested,{catalog=chatCatalog,modelOnly=fal
  const say=text=>sh.writeOut(text)
  const pick=(title,rows)=>sh.reader.prompt(title,rows)
  const secret=()=>sh.reader.prompt('Paste key · hidden',null,true)
+ if(id==='antigravity')return google(sh,modelOnly?'model':'connect',requested)
+ if(id==='gemini'&&!modelOnly&&!requested){
+  const path=await pick('Google connection',[
+   ['Google Antigravity','Google sign-in · external agent','acp'],
+   ['Gemini API key','Shledy engine · API billing','api']])
+  if(!path)return
+  if(path==='acp')return google(sh,'connect')
+ }
  if(!byId.has(id))return say('Unknown provider. Open /connect to choose one.')
  if(sh.offlinePath)return say('Offline replay · connections disabled.')
  const configured=providerAvailability({coreOk:true,authDir:sh.authDir,profile:sh.authProfile,env:sh.env}).find(p=>p.id===id)?.credentialPresent
@@ -142,6 +151,7 @@ export async function connect(sh,id,requested,{catalog=chatCatalog,modelOnly=fal
   sh.env={...sh.env,[credential]:pending}
  }
  sh.adapter=null;sh.applyService=null;sh.availabilityCache=null
+ sh.acp?.close();sh.acp=null
  sh.forced=next
  say('Selected · '+p.name+' / '+model)
 }

@@ -1,3 +1,4 @@
+import {google} from './antigravity.mjs'
 import {workflow,workflowCommands,turnContext} from './workflow.mjs'
 import {subscription} from './limits.mjs'
 import {authorize} from './grants.mjs'
@@ -32,6 +33,7 @@ export function choices(line,selection){
  const match=rows=>rows.filter(([key,desc])=>(key+' '+desc).toLowerCase().includes(filter))
  if(!args.length)return Object.entries(commands).filter(([id,desc])=>id.startsWith(name)||desc.toLowerCase().includes(name.toLowerCase())).sort(([a],[b])=>Number(b.startsWith(name))-Number(a.startsWith(name))).map(([id,desc])=>['/'+id,desc,'/'+id])
  if(name==='connect'&&args.length===1)return providerRows.filter(([key,desc,command])=>(key+' '+desc+' '+command.slice(9)).toLowerCase().includes(filter))
+ if(name==='effort'&&selection.provider==='antigravity')return []
  const list={team:['on','off','show'],usage:['opencode-go','chatgpt'],effort:selection.provider==='chatgpt'?(selection.levels??EFFORTS):[selection.effort],permission:['auto','turbo'],
    budget:['4 30000','9 100000','16 250000']}[name]
  const hints={auto:'Project and sandboxed terminal · ask for network',turbo:'Full computer access without prompts'}
@@ -43,6 +45,7 @@ export function palette(sh,view){
    if(line!==last){idx=0;last=line;rows=choices(line,{...sh.getSelection(),levels:sh.chatModels?.find(m=>m.slug===sh.getSelection().model)?.efforts,mode:sh.permission??'auto'})}
    view.menu(line,rows,idx)
  },key(type,value){
+   if(type==='shift-tab'&&sh.acp)return {value}
    if(type==='shift-tab'){switchMode(sh,sh.permission==='turbo'?'auto':'turbo');last=null;return {value}}
    if(view.key(type))return {value}
    if(!rows.length)return
@@ -53,6 +56,7 @@ export function palette(sh,view){
      const exact=rows.find(r=>r[2].trim()===value.trim())
      if(exact&&idx===0&&exact[2]!==pick)return {value:exact[2],submit:!exact[2].endsWith(' ')}
    }
+   if(pick==='/effort'&&sh.acp)return {value:pick,submit:true}
    if(['/connect','/permission','/budget','/effort'].includes(pick))return {value:pick+' '}
    if(pick.endsWith(' ')||type==='tab')return {value:pick}
    // Never turn a prefix into an implicit write or a network operation.
@@ -84,6 +88,15 @@ async function report(sh,cmd,id){
 export async function execute(sh,line){
  const [cmd,...args]=line.slice(1).trim().split(/\s+/)
  const cur=sh.getSelection()
+ if(cur.provider==='antigravity'){
+  if(cmd==='help')return msg(sh,'Antigravity · /model /effort /new /status /usage /connect /exit · Ctrl+C cancels')
+  if(!line.startsWith('/'))return google(sh,'prompt',line)
+  if(cmd==='effort')return google(sh,'effort',args[0])
+  if(cmd==='new')return google(sh,'connect',cur.model)
+  if(cmd==='status'||cmd==='auth')return msg(sh,'Antigravity ACP · '+(sh.acp?.closed?'disconnected':'connected')+' · '+cur.model+' · '+cur.effort+' · Google permissions')
+  if(cmd==='usage')return msg(sh,'Check plan and usage in Antigravity. ACP does not report remaining quota.')
+  if(!['connect','model','exit','help'].includes(cmd))return msg(sh,'External agent · use /model /effort /new /status /usage /connect /exit. Google controls permissions.')
+ }
  if(Object.hasOwn(workflowCommands,cmd)&&line.startsWith('/')){
    return workflow(sh,cmd,line.slice(cmd.length+1).trim(),async (step,outline=false)=>{
      sh.stepOK=false
@@ -196,6 +209,7 @@ export async function interactive(sh){
  const ui=palette(sh,view)
  const original={writeOut:sh.writeOut,writeErr:sh.writeErr,emitResult:sh.emitResult}
  sh.writeOut=sh.writeErr=view.append
+ sh.preview=view.preview
  sh.notice=view.notice
  sh.monoStep=view.step
  sh.emitResult=async result=>{
@@ -228,7 +242,7 @@ export async function interactive(sh){
      catch(e){if(e.message==='ACCESS_DENIED'||r.line.startsWith('/folder'))msg(sh,'Folder access denied. Use /folder to list allowed folders.');else msg(sh,'Command unavailable. Check your model, options and profile. /help')}
    }
    return 0
- }finally{view.close();sh.reader.close();sh.reader=null;sh.notice=null;sh.monoStep=null;Object.assign(sh,original)}
+ }finally{sh.acp?.close();sh.preview=null;view.close();sh.reader.close();sh.reader=null;sh.notice=null;sh.monoStep=null;Object.assign(sh,original)}
 }
 
 export function taskMode(text,limit,turbo=false){

@@ -38,7 +38,17 @@ else if(handled){ /* Offline command handled above. */ } else if (['--version','
   const params=args.slice(1).filter(x=>x!=='--json')
   try {
     const p=providers.find(x=>x.id===params[0])
-    const rows=cmd==='providers'?listing(params[0]):params[1]?[inspect(p.id,params[1])]:p.models
+    if(cmd==='models'&&p?.id==='chatgpt'){
+      const {chatCatalog}=await import('../product/terminal/src/connect.mjs')
+      const {homedir}=await import('node:os')
+      const {join}=await import('node:path')
+      try{
+        const models=await chatCatalog({authDir:process.env.SHLEDY_090_AUTH_DIR||join(homedir(),'.shledy'),authProfile:'default',notice(){}},false)
+        p.models=models.map(m=>m.slug)
+        if(!p.models.length||params[1]&&!p.models.includes(params[1]))throw Error()
+      }catch{console.error('ChatGPT catalog unavailable. Use /connect to sign in and check model access.');process.exitCode=1}
+    }
+    const rows=process.exitCode?[]:cmd==='providers'?listing(params[0]):params[1]?[inspect(p.id,params[1])]:p.models
     if(args.includes('--json'))console.log(JSON.stringify(rows))
     else for(const row of rows)console.log(typeof row==='string'?row:row.kind?[row.id,row.kind,row.models,row.name].join('  '):JSON.stringify(row))
   }catch{console.error('Use shledy providers [filter] or shledy models ID [MODEL]');process.exitCode=1}
