@@ -187,6 +187,7 @@ export async function execute(sh,line){
    const offline=!!sh.offlinePath||sh.restrictions?.network==='off'
    if(offline)return msg(sh,'Offline · quota unavailable')
    if(provider!==cur.provider)return msg(sh,'Select '+provider+' in /connect to check its quota.')
+   if(provider==='chatgpt'){for(const row of quotaRows(sh,provider))msg(sh,row);return}
    if(sh.restrictions?.network==='ask'&&!await authorize(sh,'network',provider+' usage'))return msg(sh,'Network denied')
    await sh.quota.refresh(false,true)
    for(const row of quotaRows(sh,provider))msg(sh,row)
@@ -246,6 +247,7 @@ export async function interactive(sh){
    let refused=false
    try{if(!sh.reader.stopping)await applyCompleted(sh,result)}catch(e){refused=true;if(e.message==='ROLLBACK_CONFLICT')view.append('Rollback conflict. Check all folders manually.')}finally{sh.permissions=null;sh.turnMode=null}
    const d=result.data
+   if(sh.getSelection().provider==="chatgpt"&&d?.lastStop==="SUBSCRIPTION_SHARING_USAGE_LIMIT_EXCEEDED")sh.limitSnapshot={key:meterKey(sh,"chatgpt"),at:Date.now(),blocked:true}
    if(d?.usage&&d.provider){
      const key=d.sessionId
      if(sh.turnClock)sh.timings.set(key,sh.turnClock)
@@ -279,7 +281,7 @@ export async function interactive(sh){
      if(task){sh.turnClock={begin:performance.now()};sh.reader.beginMessage()}
      try{if(await execute(sh,r.line.trim())===-1)break}
      catch(e){if(e.message==='ACCESS_DENIED'||r.line.startsWith('/folder'))msg(sh,'Folder access denied. Use /folder to list allowed folders.');else msg(sh,'Command unavailable. Check your model, options and profile. /help')}
-     finally{sh.quota.refresh(/^\/(connect|auth)(?:\s|$)/.test(r.line.trim()));if(task){sh.turnClock=null;sh.reader.endMessage()};sh.turnImages=[]}
+     finally{const reconnect=/^\/(connect|auth)(?:\s|$)/.test(r.line.trim());if(reconnect)sh.limitSnapshot=null;sh.quota.refresh(reconnect);if(task){sh.turnClock=null;sh.reader.endMessage()};sh.turnImages=[]}
    }
    return 0
  }finally{sh.quota?.close();sh.acp?.close();sh.preview=null;view.close();sh.reader.close();sh.reader=null;sh.notice=null;sh.monoStep=null;Object.assign(sh,original)}

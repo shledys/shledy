@@ -8,14 +8,18 @@ import assert from 'node:assert/strict'
 const root=resolve(process.argv[2]??'.')
 const load=file=>import(pathToFileURL(join(root,file)))
 const {footerUsage,quotaMonitor,balanceText,quotaRows}=await load('product/terminal/src/footer.mjs')
-const {windowsOf}=await load('product/terminal/src/codex-quota.mjs')
+const {smallTalk}=await load('pi/integration/conversation.mjs')
+assert(smallTalk('привет как тебе мой харнесс'))
+for(const text of ['привет, исправь код','как тебе мой проект? проверь main.js','привет проверь проект','проведи ревью'])assert(!smallTalk(text))
 const now=Date.now()
-const w={windowDurationMins:300,usedPercent:73,resetsAt:Math.floor(now/1000)+300}
-const sample={authProfile:'a',quotaData:{key:'chatgpt:a',at:now,data:windowsOf({primary:w})}}
-assert.match(footerUsage(sample,'chatgpt'),/Codex · 5h 27% left/)
-assert.match(quotaRows(sample,'chatgpt').join(' '),/27% left.*Resets/)
-assert.equal(windowsOf({primary:{...w,resetsAt:1}}),null)
-assert.equal(windowsOf({primary:{...w,usedPercent:101}}),null)
+const sample={authProfile:'a',limitSnapshot:{key:'chatgpt:a',fields:{'x-ratelimit-remaining-requests':'125'},at:now}}
+assert.match(footerUsage(sample,'chatgpt',now),/rate limit.*125/)
+assert.equal(footerUsage(sample,'chatgpt',now+60000),'ChatGPT plan · /usage')
+assert.match(quotaRows(sample,'chatgpt').join(' '),/settings.usage/)
+sample.limitSnapshot.blocked=true
+assert.match(footerUsage(sample,'chatgpt'),/limit reached/)
+sample.authProfile='b'
+assert.doesNotMatch(footerUsage(sample,'chatgpt'),/limit reached|125/)
 assert.equal(balanceText('deepseek',{balance_infos:[{currency:'USD',total_balance:'19.77'}]}),'Balance · 19.77 USD')
 assert.equal(balanceText('openrouter',{data:{limit_remaining:null}}),undefined)
 assert.equal(balanceText('openrouter',{data:{limit_remaining:0}}),'Key limit · $0.0000 left')
@@ -34,7 +38,7 @@ for(const columns of [80,120,180]){
  let id='opencode-go',calls=0
  const sh={getSelection:()=>({provider:id}),authProfile:'a',meters:new Map(),restrictions:{network:'ask'}}
  const data={rolling:{percent:12,status:'ok'},weekly:{percent:98,status:'rate-limited'},monthly:{percent:101,status:'ok'}}
- const observer=quotaMonitor(sh,()=>{},async(_,__,opts)=>{calls++;opts.onUsage(data)},async()=>'.',async()=>data)
+ const observer=quotaMonitor(sh,()=>{},async(_,__,opts)=>{calls++;opts.onUsage(data)},async()=>'.')
  try{
    observer.refresh()
    await wait(5)
@@ -48,9 +52,9 @@ for(const columns of [80,120,180]){
    id='chatgpt'
    observer.refresh()
    await observer.refresh()
-   assert.equal(footerUsage(sh,id),'Codex · 5h 88% · week 2% left')
+   assert.equal(footerUsage(sh,id),'ChatGPT plan · /usage');assert.equal(calls,1)
    sh.authProfile='b'
-   assert.equal(footerUsage(sh,id),'Quota unavailable')
+   assert.equal(footerUsage(sh,id),'ChatGPT plan · /usage')
    assert.equal(footerUsage(sh,'anthropic'),'Quota unavailable')
    console.log('PASS provider quota, profile switch, network restrictions')
  }finally{observer.close()}
@@ -105,7 +109,7 @@ try{
  if(home)await step('/folder\r',/Turbo shell/)
  await step('/attach '+join(cwd,'test.png')+'\r',/Attached/)
  t0=performance.now()
- await step('дарова\r',/stream-1/)
+ await step('привет как тебе мой харнесс\r',/stream-1/)
  console.log('Interactive submit to local first delta',Math.round(performance.now()-t0),'ms')
  await step('hi\rthanks\rhello\r',/Queued 3/)
  await step('\x1b',/stream-2/)
@@ -114,9 +118,9 @@ try{
  assert.equal(aborted,1);assert.equal(count,4)
  assert.ok(wire[0].includes(img.data))
  assert.ok(wire.slice(1).every(s=>!s.includes(img.data)))
- assert.deepEqual(wire.map(s=>JSON.parse(s).filter(m=>typeof m.content==='string').at(-1).content),['дарова','hi','thanks','hello'])
+ assert.deepEqual(wire.map(s=>JSON.parse(s).filter(m=>typeof m.content==='string').at(-1).content),['привет как тебе мой харнесс','hi','thanks','hello'])
  assert.ok(text.includes('leftover'))
- await step('\x15/usage\r',/Codex quota unavailable/)
+ await step('\x15/usage\r',/settings.usage/)
  assert.doesNotMatch(text,/Terminal 1 req|first text|Requests .*input/)
  input.write('/exit\r')
  assert.equal(await done,0)

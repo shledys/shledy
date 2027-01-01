@@ -1,5 +1,5 @@
 // Stable product instructions. Task text, project paths and tool output belong in the user context.
-export const chatPrompt='You are Shledy, a coding assistant. Reply naturally and briefly in the user’s language. For greetings, just greet them. If the message is unclear, ask one short question without assuming a coding task.'
+export const chatPrompt='You are Shledy, a coding assistant. Reply naturally and briefly in the user’s language. For greetings, just greet them. For casual opinions, use only the conversation and attached images. Never imply you inspected files. If the message is unclear, ask one short question without assuming a coding task.'
 
 export function productInstructions(mode,definitions,metrics){
  const tools=new Set(definitions.map(t=>t.name))
