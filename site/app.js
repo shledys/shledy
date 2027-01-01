@@ -63,11 +63,11 @@ if($('article')){docs();window.onhashchange=docs}else{
  function draw(t){
  c.clearRect(0,0,1000,900)
  c.save();c.translate(98,174);c.transform(3.07,-.24,0,3.07,0,0)
- for(let j=56;j>=0;j--){c.save();c.translate(j*.7,-j*.59);c.fillStyle=j?'#fafafa':'#101010';c.fill(path);c.lineWidth=.24;c.strokeStyle='#101010';c.stroke(path);c.restore()}
+ for(let j=56;j>=0;j--){c.save();c.translate(j*.7,-j*.59);c.fillStyle=j?'#000':'#fafafa';c.fill(path);c.lineWidth=.24;c.strokeStyle='#fafafa';c.stroke(path);c.restore()}
  c.clip(path)
  for(let x=0;x<230;x+=2.75)for(let y=0;y<220;y+=2.75){
  let f=(1+Math.sin(x*.038+y*.023+t))*.5
- c.fillStyle='#fafafa';c.fillRect(x,y,.24+1.38*f,.24+1.38*f)
+ c.fillStyle='#000';c.fillRect(x,y,.24+1.38*f,.24+1.38*f)
  }
  c.restore()
  }
