@@ -33,7 +33,7 @@
   [IO.File]::WriteAllText($launcher,$cmd,[Text.Encoding]::ASCII)
   $old=[Environment]::GetEnvironmentVariable('Path','User')
   if(($old -split ';') -notcontains $bin){[Environment]::SetEnvironmentVariable('Path',("$bin;$old").TrimEnd(';'),'User')}
-  if(($env:PATH -split ';') -notcontains $bin){$env:PATH="$bin;$env:PATH"}
+  $env:PATH=(@($bin)+@($env:PATH -split ';' | Where-Object {$_ -and $_ -ne $bin})) -join ';'
   Write-Host "$v ready. Run shledy in a trusted project."
  } finally {
   if(Test-Path -LiteralPath $archive){Remove-Item -LiteralPath $archive -Force}

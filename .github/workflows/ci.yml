@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
+      - run: npm run build
+        env:
+          RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
+      - run: npm test
+      - name: Rust unit and integration tests
+        shell: pwsh
+        run: |
+          cargo test --manifest-path native/intelligence-r03/Cargo.toml --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --manifest-path native/intelligence-r04/Cargo.toml --release --locked
