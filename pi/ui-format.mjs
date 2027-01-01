@@ -71,7 +71,7 @@ function renderBox(title, bodyLines, { color = true, minWidth = 56 } = {}) {
 }
 
 export function renderHeader({
-  version = '0.1.0-alpha.7',
+  version = '0.1.0-alpha.8',
   model = 'unknown',
   effort = 'medium',
   modeLabel = 'ChatGPT SIWC',

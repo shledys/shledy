@@ -1,5 +1,9 @@
 # Shledy 0.1 Alpha
 
+## v0.1.0-alpha.8
+
+Automated Windows release builds now verify both installer formats and the signed update path before publication.
+
 ## v0.1.0-alpha.7
 
 Windows interactive launches check for signed updates in the background. Updates activate on the next launch. Run the installer once to upgrade from earlier releases. See [update controls](https://shledy.com/docs/install).
