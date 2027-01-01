@@ -23,7 +23,7 @@ From a trusted project directory, start Shledy.
 shledy
 ```
 
-Type `/connect` to choose a [provider](https://shledy.com/docs.html#providers), then `/model` to select a model. You can use a supported subscription, an API key or a local server. Remote providers receive selected project context and may charge for usage.
+Type `/connect` to choose a [provider](https://shledy.com/docs.html#providers), sign in and select a model. Switch models later with `/model`. For OpenAI, choose ChatGPT browser sign-in or enter a separately billed API key. Claude uses an Anthropic API key. Pasted API keys last until exit. OpenCode Go uses a subscription key saved locally in plaintext. Remote providers receive selected project context and may charge for usage.
 
 <a href="https://shledy.com/#example"><img src="docs/session.svg" width="100%" alt="Watch Shledy fix a cart subtotal and show the one-line diff"></a>
 

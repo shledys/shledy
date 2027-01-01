@@ -1,7 +1,7 @@
 // Shared constants for the Shledy terminal.
-export const VERSION = '0.1.0-alpha.1';
+export const VERSION = '0.1.0-alpha.2';
 export const PRODUCT = 'shledy';
-export const EFFORTS = Object.freeze(['low', 'medium', 'high', 'max', 'minimal', 'none']);
+export const EFFORTS = Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'minimal', 'none']);
 export const MODES = Object.freeze(['plan', 'review', 'build']);
 export const DEFAULT_MODEL = 'gpt-6.2-sol';
 export const GO_PROVIDER = 'opencode-go';

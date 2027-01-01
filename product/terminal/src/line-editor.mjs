@@ -647,7 +647,10 @@ export function createLineReader({ input = process.stdin, output = process.stdou
   let escTimer
   function onTtyData(chunk) {
     clearTimeout(escTimer)
-    if(palette&&waiting&&String(chunk)==='\x1b'&&currentPrompt==='❯ '){
+    if(dialog&&waiting&&String(chunk)==='\x1b'){
+      const active=dialog
+      escTimer=setTimeout(()=>{if(waiting&&dialog===active){decoder.reset();finishLine({type:'cancel'})}},45)
+    }else if(palette&&waiting&&String(chunk)==='\x1b'&&currentPrompt==='❯ '){
       escTimer=setTimeout(()=>{decoder.reset();if(waiting&&currentPrompt==='❯ '){buffer.setValue('');renderLine()}},45)
     }
     if (closed) return;
@@ -678,6 +681,14 @@ export function createLineReader({ input = process.stdin, output = process.stdou
 
   function renderLine() {
     const promptText = currentPrompt || '';
+    if(dialog){
+      const term=dialog.secret?'':buffer.value.toLowerCase()
+      if(dialog.term!==term){dialog.index=0;dialog.term=term}
+      dialog.filtered=dialog.rows?.filter(([a,b])=>(a+' '+b).toLowerCase().includes(term))??[]
+      palette.dialog(dialog.title,dialog.filtered,dialog.index)
+      palette.frame({dialog:true,promptText,shown:dialog.secret?(buffer.value?'••••••••':''):buffer.value,after:0})
+      return
+    }
     palette?.draw(promptText==='❯ '?buffer.value:'',columns());
     const promptW = palette?.frame?11:textWidth(promptText);
     const cols = columns();
@@ -710,6 +721,7 @@ export function createLineReader({ input = process.stdin, output = process.stdou
   }
 
   let currentPrompt = '';
+  let dialog = null;
 
   function handleAction(action) {
     if (closed) return;
@@ -720,6 +732,18 @@ export function createLineReader({ input = process.stdin, output = process.stdou
         try { interruptHandler(); } catch { /* handler errors are ignored */ }
       }
       return;
+    }
+    if(dialog?.rows){
+      const rows=dialog.filtered;
+      if(action.type==='up'||action.type==='down'){
+        if(rows.length)dialog.index=(dialog.index+(action.type==='up'?-1:1)+rows.length)%rows.length;
+        renderLine();return;
+      }
+      if(action.type==='enter'){
+        const selected=rows[dialog.index];
+        if(selected)finishLine({type:'line',line:selected[2]});
+        return;
+      }
     }
     if(palette&&currentPrompt==='❯ '){
       const picked=palette.key(action.type,buffer.value)
@@ -830,7 +854,7 @@ export function createLineReader({ input = process.stdin, output = process.stdou
       try { prev({ type: 'eof' }); } catch { /* ignore */ }
     }
     // Fresh buffer for the new line unless something was typed while idle (ignored anyway).
-    buffer = new LineBuffer({ history: history.slice() });
+    buffer = new LineBuffer({ history: dialog?[]:history.slice() });
     currentPrompt = typeof promptText === 'string' ? promptText : '';
     waiting = true;
     renderLine();
@@ -858,6 +882,14 @@ export function createLineReader({ input = process.stdin, output = process.stdou
   // ----- Public API -----
 
   const reader = {
+    async prompt(title,rows=null,secret=false){
+      if(!isTTY||!palette?.frame||!rawActive||waiting||dialog)throw Error('Interactive terminal required');
+      dialog={title,rows,secret,index:0};
+      try{
+        const result=await readLineTty(title);
+        return result.type==='line'?result.line:null;
+      }finally{dialog=null;buffer=new LineBuffer();palette.clear()}
+    },
     cancelPrompt(){if(waiting&&currentPrompt!=='❯ ')finishLine({type:'cancel'})},
     repaint(){if(waiting)renderLine()},
     readLine(promptText = '') {

@@ -39,7 +39,7 @@ export const external=id=>table.has(id)&&table.get(id).kind!=='subscription'
 export function endpoint(id,model,env=process.env){
  if(!external(id)||!modelOK(model))throw Error('INVALID_PROVIDER')
  let base,key,type=0
- if(Object.hasOwn(fixed,id))[base,key]=fixed[id]
+ if(Object.hasOwn(fixed,id)){[base,key]=fixed[id];if(id==='anthropic')type=2}
  else if(id==='custom'){
    const url=new URL(env.SHLEDY_CUSTOM_BASE_URL)
    const local=['127.0.0.1','[::1]'].includes(url.hostname)

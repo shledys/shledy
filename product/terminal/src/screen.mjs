@@ -54,7 +54,7 @@ export function screen(sh){
      let bottom=height-6
      if(count){
        const base=query.split(' ')[0].slice(1)
-       const heading=query.includes(' ')?(base==='connect'&&query.split(' ').length>2?'Model':headers[base]):'Commands'
+       const heading=input.dialog?input.promptText:query.includes(' ')?(base==='connect'&&query.split(' ').length>2?'Model':headers[base]):'Commands'
        for(let i=0;i<count;i++){
          const [key,desc]=options[first+i],on=active===first+i
          const right=desc.replace('• ','✓ ').replace(/^(api|local|subscription|custom) · /,(_,k)=>label[k]+' · ')
@@ -92,14 +92,14 @@ export function screen(sh){
      entries.slice(Math.max(0,end-available),end).forEach((r,i)=>at(head+1+i,r))
      if(entries.length>available)at(head,dim+fit('PgUp / PgDn   '+(offset?offset+' lines above latest':'history'),w))
      const confirm=input.promptText&&input.promptText!=='❯ '
-     const shown=confirm?fit(input.shown||'',4):input.shown||''
-     const prompt=confirm&&input.promptText.startsWith('Allow')?fit(input.promptText,w-7):confirm?fit(input.promptText.replace(/\s*\[y\/N\]\s*$/,''),w-15)+' [y/N] ':'> '
+     const shown=input.dialog?fit(input.shown||'',Math.max(8,w-32)):confirm?fit(input.shown||'',4):input.shown||''
+     const prompt=input.dialog?fit(input.promptText,w-14)+' > ':confirm&&input.promptText.startsWith('Allow')?fit(input.promptText,w-7):confirm?fit(input.promptText.replace(/\s*\[y\/N\]\s*$/,''),w-15)+' [y/N] ':'> '
      const hint=busy?'Ctrl+C  stop':'Enter a task or / for commands'
      at(height-5,rule)
      at(height-4,white+' '+prompt+(shown?safe(shown):confirm?'':dim+fit(hint,w-4)))
      at(height-3,rule)
      const stats=usage?.total!=null?usage.total.toLocaleString('en-US')+' tokens'+(usage.cachePercent!=null?' · cache '+usage.cachePercent+'%':''):'v'+VERSION
-     const model=s.provider+' / '+s.model+(s.effort==='none'?'':' · '+s.effort)
+     const model=!sh.forced&&!sh.offlinePath&&!sh.currentSessionId&&s.provider==='chatgpt'?'Choose a provider · /connect':s.provider+' / '+s.model+(s.effort==='none'?'':' · '+s.effort)
      const telemetry=meter?.stats()
      at(height-2,plain+pair(model,dim+(busy&&telemetry?telemetry:stats)))
      if(telemetry&&(!busy||visibleWidth(model+telemetry)+12>w))at(height-1,dim+fit(telemetry,w))
@@ -132,6 +132,7 @@ export function screen(sh){
      if(out===process.stdout)process.title=title
    },
    menu(line,rows,index){query=line;options=rows;active=index},
+   notice(text){progress=text;busy=true;options=[];input={};paint()},
    key(key){stop();if(key==='page-up'||key==='page-down'){offset+=(key==='page-up'?1:-1)*Math.max(2,(out.rows||24)-13);paint();return true}offset=0},
    frame(state){if(state.shown||state.promptText!=='❯ ')stop();input=state;busy=false;paint()},
    start(line){resetDraft();stop();meter=null;busy=true;offset=0;progress='';options=[];input={};if(history.length)append('');append('> '+line,white);paint()},

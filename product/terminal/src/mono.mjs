@@ -6,7 +6,8 @@ import {investigation} from '../../../pi/integration/diagnose.mjs'
 import {switchMode,initialize,beginTurn,linkedCommand,clearRules} from './grants.mjs'
 import {accessFor,checkSession,applyCompleted} from './access.mjs'
 import {providers,inspect} from './registry.mjs'
-import {resolveSelection,providerAvailability} from './providers.mjs'
+import {resolveSelection} from './providers.mjs'
+import {connect,providerRows,chatSelection} from './connect.mjs'
 import {EFFORTS} from './constants.mjs'
 import {createLineReader} from './line-editor.mjs'
 import {screen} from './screen.mjs'
@@ -30,21 +31,16 @@ export function choices(line,selection){
  const filter=name==='permission'?term.replace(/^авто$/,'auto').replace(/^турбо$/,'turbo'):term
  const match=rows=>rows.filter(([key,desc])=>(key+' '+desc).toLowerCase().includes(filter))
  if(!args.length)return Object.entries(commands).filter(([id,desc])=>id.startsWith(name)||desc.toLowerCase().includes(name.toLowerCase())).sort(([a],[b])=>Number(b.startsWith(name))-Number(a.startsWith(name))).map(([id,desc])=>['/'+id,desc,'/'+id])
- if(name==='connect'&&args.length===1)return match(providers.map(p=>[p.id,p.kind+' · '+p.name,'/connect '+p.id+' ']))
- if(name==='model'||name==='connect'&&args.length===2){
-   const id=name==='model'?selection.provider:args[0]
-   const p=providers.find(x=>x.id===id)
-   return match((p?.models??[]).map(m=>[m,id,'/connect '+id+' '+m]))
- }
- const list={team:['on','off','show'],usage:['opencode-go','chatgpt'],effort:selection.provider==='chatgpt'?EFFORTS:[selection.effort],permission:['auto','turbo'],
+ if(name==='connect'&&args.length===1)return providerRows.filter(([key,desc,command])=>(key+' '+desc+' '+command.slice(9)).toLowerCase().includes(filter))
+ const list={team:['on','off','show'],usage:['opencode-go','chatgpt'],effort:selection.provider==='chatgpt'?(selection.levels??EFFORTS):[selection.effort],permission:['auto','turbo'],
    budget:['4 30000','9 100000','16 250000']}[name]
  const hints={auto:'Project and sandboxed terminal · ask for network',turbo:'Full computer access without prompts'}
  return Array.isArray(list)?match(list.map(v=>[v,name==='permission'?(selection.mode===v?'• ':'')+hints[v]:name,'/'+name+' '+v])):[]
 }
 export function palette(sh,view){
  let rows=[],idx=0,last=''
- return {clear(){},frame:view.frame,draw(line){
-   if(line!==last){idx=0;last=line;rows=choices(line,{...sh.getSelection(),mode:sh.permission??'auto'})}
+ return {clear(){last=null},dialog:view.menu,frame:view.frame,draw(line){
+   if(line!==last){idx=0;last=line;rows=choices(line,{...sh.getSelection(),levels:sh.chatModels?.find(m=>m.slug===sh.getSelection().model)?.efforts,mode:sh.permission??'auto'})}
    view.menu(line,rows,idx)
  },key(type,value){
    if(type==='shift-tab'){switchMode(sh,sh.permission==='turbo'?'auto':'turbo');last=null;return {value}}
@@ -57,7 +53,7 @@ export function palette(sh,view){
      const exact=rows.find(r=>r[2].trim()===value.trim())
      if(exact&&idx===0&&exact[2]!==pick)return {value:exact[2],submit:!exact[2].endsWith(' ')}
    }
-   if(['/connect','/model','/permission','/budget','/effort'].includes(pick))return {value:pick+' '}
+   if(['/connect','/permission','/budget','/effort'].includes(pick))return {value:pick+' '}
    if(pick.endsWith(' ')||type==='tab')return {value:pick}
    // Never turn a prefix into an implicit write or a network operation.
    if(['/apply','/undo','/resume','/exit'].includes(pick)&&value!==pick)return {value:pick}
@@ -115,44 +111,16 @@ export async function execute(sh,line){
  if(cmd==='connect'||cmd==='model'){
    if(args.length>(cmd==='model'?1:2))throw Error()
    const [provider,model]=cmd==='model'?[cur.provider,...args]:args
-   const p=providers.find(x=>x.id===provider)
-   const avail=()=>providerAvailability({coreOk:true,authDir:sh.authDir,profile:sh.authProfile??'default',env:sh.env??process.env})
-   if(!p){
-     const subs=avail().map(x=>x.id+' '+(x.credentialPresent?'configured':'missing')).join(' · ')
-     return msg(sh,'/connect PROVIDER MODEL  ·  /model MODEL'+(subs?'  ·  '+subs:''))
-   }
-   if(provider==='custom'){
-     if(!sh.env?.SHLEDY_CUSTOM_BASE_URL)return msg(sh,'Set SHLEDY_CUSTOM_BASE_URL to an HTTPS or loopback API base URL, then /connect custom MODEL.')
-     try{inspect('custom','probe',sh.env)}catch(e){
-       return msg(sh,e.message==='INVALID_PROTOCOL'?'Check SHLEDY_CUSTOM_PROTOCOL. Use chat-completions, responses, messages or generate-content.':'Check SHLEDY_CUSTOM_BASE_URL. Use HTTPS or loopback HTTP without credentials, query or fragment.')
-     }
-   }
-   if(!model&&p.kind!=='subscription'){
-     const sample=p.models[0]??'MODEL'
-     let extra=''
-     try{const i=inspect(p.id,sample,sh.env);extra=i.credential?' · '+i.credential+(i.credentialPresent?' configured':' missing'):' · local'}catch{}
-     return msg(sh,'/connect '+p.id+' '+sample+extra)
-   }
-   const next=resolveSelection({provider,model},cur)
-   const info=inspect(provider,next.model,sh.env)
-   if(sh.offlinePath&&provider!=='chatgpt')throw Error()
-   if(info.endpoint)msg(sh,info.protocol+' · '+info.endpoint+' · '+(info.credential?info.credential+(info.credentialPresent?' configured':' missing'):'local'))
-   else{
-     const sub=avail().find(x=>x.id===provider)
-     const login=info.login+(provider==='chatgpt'&&sh.authProfile&&sh.authProfile!=='default'?' --auth-profile '+sh.authProfile:'')
-     msg(sh,provider+' · '+next.model+' · '+(sub?.credentialPresent?'configured':'not signed in · '+login))
-   }
-   sh.forced=next
-   return
+   return connect(sh,provider,model,{modelOnly:cmd==='model'})
  }
  if(cmd==='auth'){
    if(args.length&&(args.length!==1||cur.provider!=='chatgpt'||!/^[\w-]{1,64}$/.test(args[0])))throw Error()
-   if(args.length===1&&/^[\w-]{1,64}$/.test(args[0])&&cur.provider==='chatgpt'){sh.authProfile=args[0];sh.adapter=null;sh.applyService=null;sh.availabilityCache=null}
+   if(args.length===1&&/^[\w-]{1,64}$/.test(args[0])&&cur.provider==='chatgpt'){sh.chatModels=null;sh.authProfile=args[0];sh.adapter=null;sh.applyService=null;sh.availabilityCache=null}
    const info=inspect(cur.provider,cur.model,sh.env)
    return msg(sh,info.login?info.login+(cur.provider==='chatgpt'?' --auth-profile '+sh.authProfile:''):info.endpoint+' · '+(info.credential??'local'))
  }
  if(cmd==='effort'){
-   const next=resolveSelection({...cur,effort:args[0]??cur.effort},cur)
+   const next=cur.provider==='chatgpt'?chatSelection(sh,cur.model,args[0]??cur.effort):resolveSelection({...cur,effort:args[0]??cur.effort},cur)
    sh.forced=next;return
  }
  if(cmd==='budget'){
@@ -228,6 +196,7 @@ export async function interactive(sh){
  const ui=palette(sh,view)
  const original={writeOut:sh.writeOut,writeErr:sh.writeErr,emitResult:sh.emitResult}
  sh.writeOut=sh.writeErr=view.append
+ sh.notice=view.notice
  sh.monoStep=view.step
  sh.emitResult=async result=>{
    let refused=false
@@ -259,7 +228,7 @@ export async function interactive(sh){
      catch(e){if(e.message==='ACCESS_DENIED'||r.line.startsWith('/folder'))msg(sh,'Folder access denied. Use /folder to list allowed folders.');else msg(sh,'Command unavailable. Check your model, options and profile. /help')}
    }
    return 0
- }finally{view.close();sh.reader.close();sh.reader=null;sh.monoStep=null;Object.assign(sh,original)}
+ }finally{view.close();sh.reader.close();sh.reader=null;sh.notice=null;sh.monoStep=null;Object.assign(sh,original)}
 }
 
 export function taskMode(text,limit,turbo=false){
