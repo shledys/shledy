@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://shledy.com/docs.html">Documentation</a> ·
   <a href="https://shledy.com/docs.html#commands">Commands</a> ·
-  <a href="https://github.com/shledys/shledy/releases/tag/v0.1.0-alpha.1">Download 0.1 Alpha</a> ·
+  <a href="https://github.com/shledys/shledy/releases/tag/v0.1.0-alpha.3">Download Alpha 3</a> ·
   <a href="docs/BUILD.md">Build from source</a>
 </p>
 
